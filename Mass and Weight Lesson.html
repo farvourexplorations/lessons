@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Science 5.1 — Mass and Weight — Interactive Inquiry Lesson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#1F7A4D; --green-dark:#123D28; --green-light:#E1F3EA; --green-mid:#4FA974;
+  --coral:#E0563F; --coral-light:#FCE9E5;
+  --amber:#CE9526; --amber-light:#FAF1DC;
+  --mint:#2E9E76; --mint-light:#E3F5EC;
+  --sky:#2B79C9; --sky-light:#E8F1FB;
+  --ink:#20232B; --ink-soft:#585E6C;
+  --paper:#FFFFFF; --cream:#F7F5F1; --line:#E1DFEA;
+  --r-lg:22px; --r-md:14px; --r-sm:8px;
+  --shadow: 0 10px 30px rgba(18,61,40,.14);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{margin:0; background:var(--cream); color:var(--ink); font-family:'Inter',system-ui,sans-serif; overflow:hidden;}
+h1,h2,h3,.disp{font-family:'Poppins',system-ui,sans-serif;}
+button{font-family:inherit;}
+
+/* ===== App shell ===== */
+#app{position:relative; width:100vw; height:100vh; display:flex; flex-direction:column;}
+.topbar{display:flex; align-items:center; justify-content:space-between; padding:14px 28px; background:var(--paper); border-bottom:1px solid var(--line); flex:0 0 auto; z-index:20;}
+.crumb{display:flex; align-items:center; gap:10px; font-size:13px; color:var(--ink-soft); font-weight:600;}
+.crumb .tag{background:var(--green); color:#fff; font-family:'Poppins'; font-weight:700; font-size:12px; padding:5px 12px; border-radius:100px; letter-spacing:.3px;}
+.crumb .sep{color:#C6C2D6;}
+.crumb .current{color:var(--green-dark);}
+.crumb .live{background:var(--coral-light); color:var(--coral); font-family:'Poppins'; font-weight:700; font-size:11px; padding:4px 10px; border-radius:100px; display:inline-flex; align-items:center; gap:6px;}
+.crumb .live i{width:7px; height:7px; border-radius:50%; background:var(--coral); display:inline-block; animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+.dots{display:flex; gap:6px; align-items:center; flex-wrap:wrap; max-width:34vw;}
+.dot{width:9px; height:9px; border-radius:50%; background:#DCE6DF; border:none; cursor:pointer; transition:all .25s;}
+.dot.active{background:var(--green); width:22px; border-radius:6px;}
+.dot:hover{background:var(--green-mid);}
+.counter{font-size:12px; color:var(--ink-soft); font-weight:600; font-variant-numeric:tabular-nums; min-width:50px; text-align:right;}
+
+.stage{position:relative; flex:1 1 auto; overflow:hidden;}
+.slide{position:absolute; inset:0; opacity:0; pointer-events:none; transform:translateX(30px) scale(.99); transition:opacity .45s ease, transform .45s ease; overflow-y:auto;}
+.slide.active{opacity:1; pointer-events:auto; transform:translateX(0) scale(1);}
+.slide-inner{max-width:1180px; margin:0 auto; padding:40px 44px 90px; min-height:100%;}
+
+.navbtn{position:absolute; top:50%; transform:translateY(-50%); z-index:15; width:46px; height:46px; border-radius:50%; border:1px solid var(--line); background:var(--paper); box-shadow:var(--shadow); cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--green-dark); transition:.2s;}
+.navbtn:hover{background:var(--green); color:#fff; border-color:var(--green);}
+.navbtn.disabled{opacity:.25; pointer-events:none;}
+#prevBtn{left:16px;} #nextBtn{right:16px;}
+.navbtn svg{width:20px; height:20px;}
+
+/* ===== shared components ===== */
+.chevron-badge{display:inline-flex; align-items:center; gap:10px; background:var(--green); color:#fff; padding:9px 20px 9px 16px; font-family:'Poppins'; font-weight:700; font-size:15px; clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%); margin-bottom:16px;}
+.eyebrow{font-family:'Poppins'; font-weight:700; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--coral); margin-bottom:8px;}
+h1.slide-title{font-size:32px; font-weight:800; color:var(--green-dark); margin:0 0 6px; line-height:1.15;}
+h3.mini-title{font-size:17px; font-weight:700; color:var(--ink); margin:0 0 8px;}
+p{line-height:1.65; font-size:15.5px; color:var(--ink); margin:0 0 12px;}
+.lede{font-size:17px; color:var(--ink-soft); margin-bottom:22px; max-width:780px;}
+
+.box{border-radius:var(--r-lg); overflow:hidden; border:1px solid var(--line); background:var(--paper); box-shadow:var(--shadow);}
+.box-head{padding:12px 20px; font-family:'Poppins'; font-weight:700; font-size:14px; color:#fff; display:flex; align-items:center; gap:8px;}
+.box-body{padding:20px 22px;}
+.box.green .box-head{background:var(--green);}
+.box.coral .box-head{background:var(--coral);}
+.box.amber .box-head{background:var(--amber);}
+.box.mint .box-head{background:var(--mint);}
+.box.sky .box-head{background:var(--sky);}
+
+.two-col{display:grid; grid-template-columns:1.05fr .95fr; gap:30px; align-items:start;}
+@media (max-width:900px){.two-col{grid-template-columns:1fr;}}
+
+.pill{display:inline-block; padding:5px 13px; border-radius:100px; font-size:12.5px; font-weight:700; background:var(--green-light); color:var(--green-dark); margin:3px 5px 3px 0;}
+.hint{font-size:12.5px; color:var(--ink-soft); background:var(--green-light); border-radius:100px; padding:6px 14px; display:inline-flex; gap:6px; align-items:center; margin-bottom:18px; font-weight:600;}
+.hint svg{width:14px; height:14px; flex:0 0 auto;}
+
+.btn{border:none; cursor:pointer; font-family:'Poppins'; font-weight:600; font-size:14px; padding:10px 20px; border-radius:100px; background:var(--green); color:#fff; transition:.2s;}
+.btn:hover{background:var(--green-dark);}
+.btn.ghost{background:transparent; border:1.5px solid var(--green); color:var(--green);}
+.btn.ghost:hover{background:var(--green-light);}
+
+/* Google Meet moment callout */
+.meet{display:flex; gap:12px; align-items:flex-start; background:var(--sky-light); border:1.5px solid #C9DDF3; border-radius:var(--r-md); padding:12px 16px; margin:14px 0;}
+.meet .meet-ico{flex:0 0 auto; width:34px; height:34px; border-radius:10px; background:var(--sky); color:#fff; display:flex; align-items:center; justify-content:center;}
+.meet .meet-ico svg{width:18px; height:18px;}
+.meet .meet-label{font-family:'Poppins'; font-weight:700; font-size:11.5px; letter-spacing:1px; text-transform:uppercase; color:var(--sky); margin-bottom:2px;}
+.meet p{margin:0; font-size:14px; line-height:1.55;}
+
+/* notebook prompt */
+.nb{display:flex; gap:12px; align-items:flex-start; background:var(--amber-light); border:1.5px dashed var(--amber); border-radius:var(--r-md); padding:14px 16px; margin:14px 0;}
+.nb .nb-ico{font-size:22px; line-height:1;}
+.nb p{margin:0; font-size:14.5px;}
+
+.res-row{display:flex; gap:12px; flex-wrap:wrap; margin-top:14px;}
+.res-chip{display:flex; align-items:center; gap:8px; padding:9px 16px; border-radius:100px; background:var(--sky-light); color:var(--sky); font-family:'Poppins'; font-weight:700; font-size:12.5px;}
+.res-chip svg{width:15px; height:15px;}
+
+/* ============ COVER ============ */
+.cover{height:100%; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
+  background: radial-gradient(ellipse at 20% 15%, rgba(255,255,255,.10), transparent 45%), linear-gradient(160deg, var(--green) 0%, var(--green-dark) 62%, #0B2418 100%);}
+.cover-leaf{position:absolute; opacity:.13; background:#fff; border-radius:0% 100% 0% 100%;}
+.cover-wave{position:absolute; left:0; right:0; bottom:0; height:120px; opacity:.18;}
+.cover-content{position:relative; z-index:2; text-align:center; color:#fff; max-width:820px; padding:0 30px;}
+.cover-content .unit{font-family:'Poppins'; font-weight:700; letter-spacing:3px; font-size:13px; text-transform:uppercase; color:#CFEBDB; margin-bottom:14px;}
+.cover-content h1{font-size:46px; font-weight:800; margin:0 0 10px; line-height:1.1;}
+.cover-content .sub{font-size:17px; color:#E3F3EA; font-weight:500; margin-bottom:34px;}
+.cover-chip-row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:38px;}
+.cover-chip{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); color:#fff; padding:8px 16px; border-radius:100px; font-size:13px; font-weight:600; backdrop-filter:blur(4px);}
+.cover-start{background:var(--coral); color:#fff; border:none; font-family:'Poppins'; font-weight:700; font-size:16px; padding:15px 34px; border-radius:100px; cursor:pointer; box-shadow:0 12px 26px rgba(224,86,63,.4); display:inline-flex; align-items:center; gap:10px; transition:.2s;}
+.cover-start:hover{transform:translateY(-2px); box-shadow:0 16px 30px rgba(224,86,63,.5);}
+.cover-note{margin-top:22px; font-size:13px; color:#BFE0CE;}
+
+/* ============ check-in ============ */
+.feel-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:8px;}
+@media (max-width:820px){.feel-grid{grid-template-columns:1fr 1fr;}}
+.feel-card{background:var(--paper); border:1.5px solid var(--line); border-radius:var(--r-md); padding:16px 12px; text-align:center; box-shadow:var(--shadow); cursor:pointer; transition:.2s;}
+.feel-card:hover{border-color:var(--green-mid);}
+.feel-card.chosen{background:var(--green-light); border-color:var(--green);}
+.feel-card .fe{font-size:30px; display:block; margin-bottom:6px;}
+.feel-card h3{margin:0 0 3px; font-size:14px; color:var(--green-dark);}
+.feel-card p{margin:0; font-size:12px; color:var(--ink-soft); line-height:1.45;}
+.norm-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:6px;}
+@media (max-width:820px){.norm-grid{grid-template-columns:1fr 1fr;}}
+.norm{background:var(--paper); border:1px solid var(--line); border-radius:var(--r-md); padding:12px 12px; display:flex; gap:10px; align-items:center; font-size:13px; font-weight:600;}
+.norm span{font-size:20px;}
+
+/* ============ objectives ============ */
+.obj-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px 22px; margin-top:6px;}
+@media (max-width:800px){.obj-grid{grid-template-columns:1fr;}}
+.obj-card{display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border-radius:var(--r-md); background:var(--paper); border:1px solid var(--line); cursor:pointer; transition:.2s;}
+.obj-card:hover{border-color:var(--green-mid); box-shadow:var(--shadow);}
+.obj-num{flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--green-light); color:var(--green-dark); font-family:'Poppins'; font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center;}
+.obj-card.done .obj-num{background:var(--green); color:#fff;}
+.obj-card.done p{color:var(--ink-soft); text-decoration:line-through; text-decoration-color:#C6C2D6;}
+.obj-card p{margin:0; font-size:13.8px; line-height:1.5;}
+
+/* ============ agenda ============ */
+.agenda{display:flex; flex-direction:column; gap:12px; margin-top:10px;}
+.agenda-item{display:flex; gap:16px; align-items:center;}
+.agenda-time{flex:0 0 auto; width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-direction:column; color:#fff; font-family:'Poppins'; font-weight:800; box-shadow:var(--shadow);}
+.agenda-time span{font-size:10px; font-weight:600; opacity:.9;}
+.agenda-body{flex:1 1 auto; background:var(--paper); border:1px solid var(--line); border-radius:var(--r-md); padding:12px 18px; box-shadow:var(--shadow);}
+.agenda-body h3{margin:0 0 3px; font-size:15px;}
+.agenda-body p{margin:0; font-size:13.3px; color:var(--ink-soft);}
+
+/* ============ news desk ============ */
+.news-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:6px;}
+@media (max-width:900px){.news-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:600px){.news-grid{grid-template-columns:1fr;}}
+.news-card{border-radius:var(--r-md); background:var(--paper); border:1px solid var(--line); box-shadow:var(--shadow); cursor:pointer; overflow:hidden; transition:.2s;}
+.news-card:hover{transform:translateY(-2px);}
+.news-top{padding:16px 16px 12px; color:#fff; min-height:96px;}
+.news-top .big{font-family:'Poppins'; font-weight:800; font-size:26px; line-height:1.1;}
+.news-top .lbl{font-size:12.5px; font-weight:600; opacity:.95; margin-top:4px;}
+.news-more{max-height:0; overflow:hidden; transition:max-height .35s ease, padding .35s; padding:0 16px; font-size:13px; color:var(--ink-soft); line-height:1.55;}
+.news-card.open .news-more{max-height:180px; padding:12px 16px 14px;}
+.news-tap{font-size:11px; color:var(--ink-soft); padding:8px 16px; border-top:1px solid var(--line); font-weight:600;}
+.news-card.open .news-tap{display:none;}
+.source-line{font-size:11.5px; color:var(--ink-soft); margin-top:14px;}
+
+/* ============ water journey model ============ */
+.journey-wrap{background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow); padding:10px 10px 4px;}
+.journey-wrap svg{width:100%; height:auto; display:block;}
+.hot{cursor:pointer;}
+.hot circle.ring{transition:.2s;}
+.hot:hover circle.ring, .hot.active circle.ring{stroke-width:5;}
+.step-panel{margin-top:16px; border-radius:var(--r-lg); border:1px solid var(--line); background:#fff; box-shadow:var(--shadow); overflow:hidden;}
+.step-head{padding:12px 20px; color:#fff; font-family:'Poppins'; font-weight:700; font-size:15px; display:flex; align-items:center; gap:10px;}
+.step-body{padding:16px 20px;}
+.step-body p{margin:0 0 8px; font-size:14.5px;}
+.cause-tag{display:inline-block; padding:4px 12px; border-radius:100px; font-size:11.5px; font-weight:700; font-family:'Poppins';}
+.cause-tag.nat{background:var(--sky-light); color:var(--sky);}
+.cause-tag.hum{background:var(--amber-light); color:#8C6212;}
+.cause-tag.both{background:var(--mint-light); color:#1E6B4E;}
+.key-row{display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 0;}
+
+/* ============ sort cards ============ */
+.sort-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-top:10px;}
+@media (max-width:900px){.sort-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:600px){.sort-grid{grid-template-columns:1fr;}}
+.sort-card{border:1.5px solid var(--line); background:#fff; border-radius:var(--r-md); padding:14px 16px; cursor:pointer; transition:.2s; box-shadow:var(--shadow);}
+.sort-card:hover{border-color:var(--green-mid);}
+.sort-card .se{font-size:22px; display:block; margin-bottom:4px;}
+.sort-q{font-family:'Poppins'; font-weight:700; font-size:14px; color:var(--ink); margin:0;}
+.sort-reveal{max-height:0; overflow:hidden; transition:max-height .35s ease;}
+.sort-card.open .sort-reveal{max-height:170px; margin-top:10px;}
+.sort-explain{font-size:12.8px; color:var(--ink-soft); margin:6px 0 0; line-height:1.5;}
+.sort-hint{font-size:11.5px; color:var(--ink-soft); margin-top:3px;}
+.sort-card.open .sort-hint{display:none;}
+.sort-tag{display:inline-block; padding:4px 12px; border-radius:100px; font-size:11.5px; font-weight:700; font-family:'Poppins';}
+.sort-tag.safe{background:var(--mint-light); color:#1E6B4E;}
+.sort-tag.unsafe{background:var(--coral-light); color:#A8362A;}
+.tally{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;}
+
+/* ============ quiz ============ */
+.scenario{background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg); padding:22px 24px; box-shadow:var(--shadow);}
+.quiz-opts{display:flex; gap:12px; margin-top:14px; flex-wrap:wrap;}
+.quiz-opt{flex:1 1 220px; border:1.5px solid var(--line); background:#fff; border-radius:var(--r-md); padding:14px 16px; cursor:pointer; font-weight:700; font-family:'Poppins'; font-size:13.5px; text-align:left; transition:.2s;}
+.quiz-opt:hover{border-color:var(--green-mid);}
+.quiz-opt.correct{background:var(--mint-light); border-color:var(--mint); color:#1E6B4E;}
+.quiz-opt.wrong{background:var(--coral-light); border-color:var(--coral); color:#A8362A;}
+.quiz-opt[disabled]{cursor:default;}
+.quiz-feedback{margin-top:16px; padding:14px 18px; border-radius:var(--r-md); background:var(--green-light); color:var(--green-dark); font-size:14px; display:none;}
+.quiz-feedback.show{display:block;}
+.quiz-letter{display:inline-flex; width:22px; height:22px; border-radius:50%; background:var(--green-light); color:var(--green-dark); align-items:center; justify-content:center; font-size:11px; margin-right:8px;}
+
+/* ============ flood lab ============ */
+.lab-grid{display:grid; grid-template-columns:1.55fr 1fr; gap:20px; align-items:start;}
+@media (max-width:980px){.lab-grid{grid-template-columns:1fr;}}
+.sim-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow); overflow:hidden;}
+.sim-card svg{display:block; width:100%; height:auto;}
+.sim-readout{display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding:12px 16px; border-top:1px solid var(--line);}
+.status-pill{font-family:'Poppins'; font-weight:800; font-size:13px; padding:7px 14px; border-radius:100px; color:#fff;}
+.status-pill.safe{background:var(--mint);}
+.status-pill.watch{background:var(--amber);}
+.status-pill.red{background:var(--coral);}
+.readout-num{font-family:'Poppins'; font-weight:700; font-size:14px; color:var(--ink);}
+.biggest{font-size:13px; color:var(--ink-soft); flex-basis:100%;}
+.biggest strong{color:var(--ink);}
+.ctrl-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow); padding:16px 18px;}
+.ctrl{margin-bottom:14px;}
+.ctrl:last-child{margin-bottom:0;}
+.ctrl-label{font-family:'Poppins'; font-weight:700; font-size:12.5px; color:var(--green-dark); margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;}
+.ctrl-label .ct{font-weight:600; font-size:10.5px; padding:2px 8px; border-radius:100px;}
+.seg{display:flex; gap:6px; flex-wrap:wrap;}
+.seg button{flex:1 1 auto; border:1.5px solid var(--line); background:var(--cream); border-radius:100px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer; color:var(--ink-soft); transition:.15s;}
+.seg button.on{background:var(--sky); border-color:var(--sky); color:#fff;}
+.seg.human button.on{background:var(--amber); border-color:var(--amber);}
+.seg.fix button.on{background:var(--mint); border-color:var(--mint);}
+input[type=range]{width:100%; accent-color:var(--amber);}
+.ctrl-divider{border-top:1px dashed var(--line); margin:14px 0 12px; font-family:'Poppins'; font-size:11px; font-weight:700; letter-spacing:1px; color:var(--mint); text-transform:uppercase; padding-top:10px;}
+.missions{margin-top:18px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+@media (max-width:900px){.missions{grid-template-columns:1fr;}}
+.mission{background:var(--paper); border:1.5px solid var(--line); border-radius:var(--r-md); padding:14px 16px; box-shadow:var(--shadow); position:relative; transition:.3s;}
+.mission .mnum{font-family:'Poppins'; font-weight:800; font-size:11px; letter-spacing:1px; color:var(--coral); text-transform:uppercase;}
+.mission h3{margin:3px 0 4px; font-size:14px; color:var(--green-dark);}
+.mission p{margin:0; font-size:12.5px; color:var(--ink-soft); line-height:1.5;}
+.mission .mtick{position:absolute; top:12px; right:12px; width:24px; height:24px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; color:#fff;}
+.mission.done{border-color:var(--mint); background:var(--mint-light);}
+.mission.done .mtick{background:var(--mint); border-color:var(--mint);}
+.timer-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;}
+.timer{font-family:'Poppins'; font-weight:800; font-size:18px; color:var(--green-dark); background:var(--paper); border:1px solid var(--line); padding:6px 14px; border-radius:100px; font-variant-numeric:tabular-nums; min-width:84px; text-align:center;}
+.timer.low{color:var(--coral); border-color:var(--coral);}
+@keyframes fall{from{transform:translateY(-30px);} to{transform:translateY(200px);}}
+.drop{animation:fall .9s linear infinite;}
+
+/* ============ plenary frame ============ */
+.frame-card{background:linear-gradient(135deg,var(--green-light),#fff); border:1.5px dashed var(--green-mid); border-radius:var(--r-lg); padding:24px 28px; margin-top:6px;}
+.frame-line{font-family:'Poppins'; font-weight:600; font-size:17px; color:var(--green-dark); line-height:1.7; margin-bottom:8px; display:flex; gap:10px; align-items:baseline;}
+.frame-line .fn{flex:0 0 auto; width:24px; height:24px; border-radius:50%; background:var(--green); color:#fff; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; transform:translateY(-2px);}
+.frame-blank{display:inline-block; min-width:120px; border-bottom:2.5px solid var(--coral); color:var(--coral); padding:0 6px;}
+.example-box{margin-top:14px; padding:14px 18px; border-radius:var(--r-md); background:#fff; border:1px solid var(--line); font-size:14.5px; color:var(--ink-soft); font-style:italic; min-height:26px;}
+.challenge{display:inline-block; margin-top:6px; font-size:13px; color:var(--ink-soft);}
+
+/* ============ glossary flip cards ============ */
+.gloss-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:10px;}
+@media (max-width:1000px){.gloss-grid{grid-template-columns:repeat(3,1fr);}}
+@media (max-width:700px){.gloss-grid{grid-template-columns:repeat(2,1fr);}}
+.gloss-card{height:126px; perspective:800px; cursor:pointer;}
+.gloss-inner{position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d;}
+.gloss-card.flip .gloss-inner{transform:rotateY(180deg);}
+.gloss-face{position:absolute; inset:0; backface-visibility:hidden; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; text-align:center; padding:12px; font-size:13.5px;}
+.gloss-face.front{background:var(--green); color:#fff; font-family:'Poppins'; font-weight:700; font-size:14.5px;}
+.gloss-face.back{background:var(--paper); border:1.5px solid var(--green-light); color:var(--ink); transform:rotateY(180deg); font-size:12.3px; line-height:1.5;}
+
+/* ============ checklist ============ */
+.assess-list{margin-top:10px;}
+.assess-item{display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-bottom:1px solid var(--line); cursor:pointer;}
+.assess-box{flex:0 0 auto; width:22px; height:22px; border-radius:6px; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; color:#fff; margin-top:1px; transition:.2s;}
+.assess-item.checked .assess-box{background:var(--mint); border-color:var(--mint);}
+.assess-item p{margin:0; font-size:14.5px;}
+.assess-progress{height:8px; background:var(--green-light); border-radius:100px; overflow:hidden; margin-top:16px;}
+.assess-fill{height:100%; width:0%; background:var(--mint); transition:.35s;}
+
+/* ============ class reflection footer ============ */
+.reflect{margin-top:26px; border-top:1px solid var(--line); padding-top:14px; display:grid; grid-template-columns:auto 1fr 1fr 1fr; gap:10px; align-items:start;}
+@media (max-width:760px){.reflect{grid-template-columns:1fr;}}
+.reflect .rl{font-family:'Poppins'; font-weight:800; font-size:12px; color:var(--green); letter-spacing:1px; padding-top:6px;}
+.reflect .rf{border:1px dashed var(--line); border-radius:var(--r-sm); padding:6px 10px; font-size:11.5px; color:var(--ink-soft); min-height:44px; background:var(--paper);}
+/* ===== mass & weight extras ===== */
+.cover.space{background:radial-gradient(ellipse at 75% 20%, rgba(206,149,38,.25), transparent 40%), linear-gradient(160deg,#1B2350 0%,#0B1030 60%,#05071A 100%);}
+.star{position:absolute; background:#fff; border-radius:50%; opacity:.7; animation:twinkle 3s infinite;}
+@keyframes twinkle{0%,100%{opacity:.8;}50%{opacity:.2;}}
+.moon-ball{position:absolute; right:8%; top:12%; width:120px; height:120px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#F1EEE6,#B9B3A6); box-shadow:0 0 60px rgba(255,255,255,.25);}
+.vs-grid{display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:6px;}
+@media (max-width:800px){.vs-grid{grid-template-columns:1fr;}}
+.vs-grid ul{margin:0; padding-left:18px;} .vs-grid li{font-size:14.5px; line-height:1.7;}
+.chip-pool{display:flex; flex-wrap:wrap; gap:10px; min-height:50px; padding:14px; background:var(--paper); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow);}
+.mchip{padding:9px 15px; border-radius:100px; background:#fff; border:1.5px solid var(--line); font-weight:600; font-size:13.5px; cursor:pointer; transition:.15s; font-family:inherit; color:var(--ink);}
+.mchip:hover{border-color:var(--sky);}
+.mchip.sel{border-color:var(--sky); background:var(--sky-light); transform:scale(1.05);}
+.mchip.ok{background:var(--mint-light); border-color:var(--mint); color:#1E6B4E;}
+.mchip.bad{background:var(--coral-light); border-color:var(--coral); color:#A8362A;}
+.bucket-row{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px;}
+.bucket{border:2.5px dashed var(--line); border-radius:var(--r-lg); padding:14px 16px; min-height:170px; background:#fff; cursor:pointer; transition:.2s;}
+.bucket h3{margin:0 0 10px; font-size:16px;}
+.bucket .chips{display:flex; flex-wrap:wrap; gap:8px;}
+.bucket.armed{border-color:var(--sky); background:var(--sky-light);}
+.bucket.mass h3{color:var(--green);} .bucket.weight h3{color:var(--coral);}
+.data-table{width:100%; border-collapse:collapse; font-size:13.5px; margin-top:6px;}
+.data-table th{background:var(--green); color:#fff; font-family:'Poppins'; font-weight:700; padding:8px 10px; text-align:left; font-size:12.5px;}
+.data-table td{padding:7px 10px; border-bottom:1px solid var(--line);}
+.data-table .rep{border:none; background:var(--amber-light); color:#8C6212; border-radius:100px; padding:3px 10px; font-weight:700; font-size:11.5px; cursor:pointer;}
+.data-table .npk{display:none; color:var(--sky); font-weight:700;}
+.data-table.showpat .npk{display:table-cell;}
+.game{background:radial-gradient(ellipse at 80% 10%, rgba(206,149,38,.2), transparent 40%), linear-gradient(160deg,#1B2350,#0B1030); border-radius:var(--r-lg); color:#fff; padding:22px 24px; position:relative; overflow:hidden; min-height:440px; box-shadow:var(--shadow);}
+.g-hud{display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; position:relative; z-index:2;}
+.g-stat{background:rgba(255,255,255,.12); padding:8px 16px; border-radius:100px; font-family:'Poppins'; font-weight:700; font-size:14px; font-variant-numeric:tabular-nums;}
+.g-stat.hot{background:var(--amber);}
+.g-stat.low{background:var(--coral);}
+.g-q{font-family:'Poppins'; font-size:23px; font-weight:700; margin:28px auto 20px; text-align:center; min-height:72px; max-width:760px; line-height:1.35; position:relative; z-index:2;}
+.g-opts{display:grid; grid-template-columns:1fr 1fr; gap:12px; position:relative; z-index:2;}
+.g-opt{background:#fff; color:var(--ink); border:none; border-radius:var(--r-md); padding:18px; font-family:'Poppins'; font-weight:700; font-size:17px; cursor:pointer; transition:.12s; text-align:left;}
+.g-opt:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.25);}
+.g-opt .k{display:inline-flex; width:24px; height:24px; border-radius:6px; background:var(--green-light); color:var(--green-dark); font-size:12px; align-items:center; justify-content:center; margin-right:10px;}
+.g-opt.right{background:var(--mint); color:#fff;} .g-opt.wrongo{background:var(--coral); color:#fff;}
+.g-track{height:12px; background:rgba(255,255,255,.15); border-radius:100px; margin:30px 36px 6px 0; position:relative; z-index:2;}
+.g-fill{height:100%; background:linear-gradient(90deg,#CE9526,#E0563F); border-radius:100px; width:0; transition:width .3s;}
+.g-rocket{position:absolute; top:-16px; left:0; font-size:26px; transition:left .3s; transform:rotate(45deg);}
+.g-goal{position:absolute; right:-36px; top:-14px; font-size:26px;}
+.g-overlay{position:absolute; inset:0; background:rgba(11,16,48,.94); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; z-index:5; padding:24px;}
+.g-overlay h2{font-size:34px; margin:6px 0;}
+.g-overlay p{color:#D9DDF0;}
+.g-big{font-family:'Poppins'; font-weight:800; font-size:80px; line-height:1;}
+.g-start{background:var(--coral); color:#fff; border:none; font-family:'Poppins'; font-weight:700; font-size:18px; padding:14px 34px; border-radius:100px; cursor:pointer; margin-top:10px; box-shadow:0 12px 26px rgba(224,86,63,.4);}
+.shake{animation:shake .35s;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+.pop{position:absolute; font-family:'Poppins'; font-weight:800; font-size:24px; color:#FFD166; animation:popup .9s forwards; pointer-events:none; z-index:4;}
+@keyframes popup{from{opacity:1; transform:translateY(0) scale(1);}to{opacity:0; transform:translateY(-50px) scale(1.3);}}
+.faces{display:flex; gap:8px;}
+.face{font-size:26px; background:none; border:2px solid transparent; border-radius:50%; cursor:pointer; padding:2px 4px; opacity:.45; transition:.15s;}
+.face.on{opacity:1; border-color:var(--green); background:var(--green-light);}
+.hw-row{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:14.5px; flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="crumb">
+      <span class="tag">Science</span>
+      <span class="sep">/</span>
+      <span class="current">5.1 Mass and weight</span>
+      <span class="live" style="background:var(--sky-light); color:var(--sky);"><i style="background:var(--sky);"></i> Forces and electricity</span>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="counter" id="counter">1 / 13</div>
+  </div>
+
+  <div class="stage" id="stage">
+
+    <!-- 0 COVER -->
+    <section class="slide">
+      <div class="cover space" id="cover">
+        <div class="moon-ball"></div>
+        <div class="cover-content">
+          <div class="unit">Unit 5 &middot; Forces and electricity &middot; Lesson 5.1</div>
+          <h1>Would You Weigh Less on the Moon?</h1>
+          <div class="sub">Mass and weight are NOT the same thing. Today we'll weigh things on four different worlds, find out why astronauts float, and see who can blast highest in Gravity Rush.</div>
+          <div class="cover-chip-row">
+            <span class="cover-chip">⚖️ Mass vs weight</span>
+            <span class="cover-chip">🧪 Forcemeter Lab</span>
+            <span class="cover-chip">🛰️ Weightlessness</span>
+            <span class="cover-chip">🚀 Gravity Rush game</span>
+          </div>
+          <button class="cover-start" onclick="goTo(1)">Start the lesson
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <div class="cover-note">SBS Rangsit &middot; Science &middot; 45-minute inquiry</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 GETTING STARTED -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Getting started &middot; 5 minutes</div>
+        <h1 class="slide-title">An astronaut is standing on the Moon…</h1>
+        <p class="lede">Make a prediction <strong>before</strong> you learn anything new. It's fine to be wrong. Scientists change their minds when they get evidence!</p>
+        <div class="scenario">
+          <h3 class="mini-title">🔮 Prediction: Compared to Earth, the astronaut on the Moon weighs…</h3>
+          <div class="quiz-opts" data-feedback="Answer: they weigh LESS on the Moon, about one sixth of their Earth weight. But here's the twist: their MASS stays exactly the same. By the end of today you'll be able to explain why.">
+            <button class="quiz-opt" data-correct="false"><span class="quiz-letter">A</span>More, because the space suit is heavy</button>
+            <button class="quiz-opt" data-correct="false"><span class="quiz-letter">B</span>Exactly the same, because they're the same person</button>
+            <button class="quiz-opt" data-correct="true"><span class="quiz-letter">C</span>Less, because something about the Moon is different</button>
+            <button class="quiz-opt" data-correct="false"><span class="quiz-letter">D</span>Nothing at all: there's no gravity on the Moon</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <div class="meet">
+          <div class="meet-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+          <div><div class="meet-label">Partner talk &middot; 2 minutes</div><p>1. What is a <strong>satellite</strong>? &nbsp;2. Why is the Moon a <strong>natural</strong> satellite, not an artificial one? &nbsp;3. How does the Moon stay in <strong>orbit</strong> around the Earth? &nbsp;4. What <strong>unit</strong> do you think weight is measured in?</p></div>
+        </div>
+        <div class="nb"><span class="nb-ico">📓</span><p>Write the date and title <em>Mass and weight</em>. Write your prediction: <em>"I think the astronaut will weigh ______ on the Moon because ______."</em></p></div>
+      </div>
+    </section>
+
+    <!-- 2 OBJECTIVES -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="chevron-badge">Science &middot; 5.1</div>
+        <h1 class="slide-title">We're learning to tell mass and weight apart</h1>
+        <p class="lede"><strong>Learning intention:</strong> describe the difference between mass (kg) and weight (N), and explain how gravity affects weight.<br><strong>Success criteria:</strong> I can measure, record, spot a pattern and make a conclusion. Tap each goal as you meet it.</p>
+        <div class="obj-grid">
+          <div class="obj-card"><div class="obj-num">1</div><p>I can describe the difference between mass in kilograms (kg) and weight in newtons (N)</p></div>
+          <div class="obj-card"><div class="obj-num">2</div><p>I can explain that when gravity changes, weight changes but mass does not</p></div>
+          <div class="obj-card"><div class="obj-num">3</div><p>I can measure mass and weight and record them in a table</p></div>
+          <div class="obj-card"><div class="obj-num">4</div><p>I can describe a pattern and spot results that don't fit it</p></div>
+          <div class="obj-card"><div class="obj-num">5</div><p>I can decide when to repeat a measurement to get reliable data</p></div>
+          <div class="obj-card"><div class="obj-num">6</div><p>I can make a conclusion using scientific knowledge</p></div>
+        </div>
+        <div style="margin-top:22px;"><span class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> Key vocabulary: mass &middot; weight &middot; gravity &middot; newton &middot; forcemeter &middot; astronaut &middot; weightlessness &middot; rehabilitation</span></div>
+      </div>
+    </section>
+
+    <!-- 3 PLAN -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Today's plan &middot; 45 minutes</div>
+        <h1 class="slide-title">From the Moon to the Space Station</h1>
+        <div class="agenda">
+          <div class="agenda-item"><div class="agenda-time" style="background:var(--green);">5<span>min</span></div><div class="agenda-body"><h3>Getting started</h3><p>Predict, partner talk, today's goals</p></div></div>
+          <div class="agenda-item"><div class="agenda-time" style="background:var(--coral);">10<span>min</span></div><div class="agenda-body"><h3>Mass vs weight</h3><p>The nurse's mistake, then sort the clues into Mass or Weight</p></div></div>
+          <div class="agenda-item"><div class="agenda-time" style="background:var(--sky);">12<span>min</span></div><div class="agenda-body"><h3>Forcemeter Lab</h3><p>Weigh objects on Earth, the Moon, Mars and Jupiter. Find the pattern!</p></div></div>
+          <div class="agenda-item"><div class="agenda-time" style="background:var(--amber);">6<span>min</span></div><div class="agenda-body"><h3>Weightlessness + Gravity Rush</h3><p>Why astronauts float, then a 60-second challenge</p></div></div>
+          <div class="agenda-item"><div class="agenda-time" style="background:var(--mint);">12<span>min</span></div><div class="agenda-body"><h3>Plenary</h3><p>Write your conclusion, check "Look what I can do!"</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 MASS VS WEIGHT -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Explore &middot; Modelled example</div>
+        <h1 class="slide-title">The nurse said: "He weighs 3.6 kilograms."</h1>
+        <p class="lede">We say this all the time in everyday English, but scientifically it's not quite right. Read the two boxes, then decide.</p>
+        <div class="vs-grid">
+          <div class="box green"><div class="box-head">⚖️ MASS</div><div class="box-body"><ul>
+            <li>The <strong>amount of matter</strong> (stuff) in an object</li>
+            <li>Measured in <strong>grams (g)</strong> and <strong>kilograms (kg)</strong></li>
+            <li>Measured with a <strong>scale</strong> or balance</li>
+            <li><strong>Stays the same</strong> everywhere: Earth, Moon, Jupiter</li></ul></div></div>
+          <div class="box coral"><div class="box-head">⬇️ WEIGHT</div><div class="box-body"><ul>
+            <li>The <strong>force of gravity</strong> pulling on an object</li>
+            <li>Measured in <strong>newtons (N)</strong>, named after Sir Isaac Newton</li>
+            <li>Measured with a <strong>forcemeter</strong></li>
+            <li><strong>Changes</strong> when gravity changes</li></ul></div></div>
+        </div>
+        <div class="scenario" style="margin-top:20px;">
+          <h3 class="mini-title">👶 What should the nurse have said?</h3>
+          <div class="quiz-opts" data-feedback="Best answer: B. 3.6 kg is the baby's MASS (the amount of matter in him). His weight would be measured in newtons, about 36 N on Earth.">
+            <button class="quiz-opt" data-correct="false"><span class="quiz-letter">A</span>"He weighs 3.6 newtons."</button>
+            <button class="quiz-opt" data-correct="true"><span class="quiz-letter">B</span>"His mass is 3.6 kilograms."</button>
+            <button class="quiz-opt" data-correct="false"><span class="quiz-letter">C</span>"His gravity is 3.6 kilograms."</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 SORT -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Explore &middot; Guided practice</div>
+        <h1 class="slide-title">Mass or weight? Sort the clues</h1>
+        <p class="lede">Tap a clue, then tap the box it belongs in. When every clue is sorted, press <strong>Check</strong>.</p>
+        <div class="chip-pool" id="chipPool"></div>
+        <div class="bucket-row">
+          <div class="bucket mass" data-b="mass"><h3>⚖️ Mass</h3><div class="chips"></div></div>
+          <div class="bucket weight" data-b="weight"><h3>⬇️ Weight</h3><div class="chips"></div></div>
+        </div>
+        <div style="margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button class="btn" id="sortCheck">✅ Check</button>
+          <button class="btn ghost" id="sortReset">↺ Reset</button>
+          <span class="pill" id="sortScore">Sorted: 0 / 10</span>
+        </div>
+        <div class="nb"><span class="nb-ico">📓</span><p>Complete in your notebook: <em>An object's ______ remains the same wherever it is. An object's ______ depends on the force of gravity.</em></p></div>
+      </div>
+    </section>
+
+    <!-- 6 FORCEMETER LAB -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Think like a scientist &middot; 12 minutes</div>
+        <h1 class="slide-title">Forcemeter Lab: weigh it on four worlds</h1>
+        <p class="lede">Choose an object and a place. The <strong>balance</strong> shows mass in grams. The <strong>forcemeter</strong> shows weight in newtons. Press <strong>Record</strong> to add each result to the table.</p>
+        <div class="lab-grid">
+          <div>
+            <div class="sim-card">
+              <svg viewBox="0 0 600 460" id="fmSvg" role="img" aria-label="Forcemeter and balance measuring an object"></svg>
+              <div class="sim-readout">
+                <span class="status-pill safe" id="fmPlace">🌍 Earth</span>
+                <span class="readout-num" id="fmRead">Mass: 100 g &middot; Weight: 1.0 N</span>
+                <span class="biggest" id="fmNote"></span>
+              </div>
+            </div>
+          </div>
+          <div class="ctrl-card">
+            <div class="ctrl"><div class="ctrl-label">📦 Object</div><div class="seg" id="objSeg"></div></div>
+            <div class="ctrl"><div class="ctrl-label">🪐 Where are we?</div><div class="seg fix" id="placeSeg"></div></div>
+            <div class="ctrl-divider">Record your data</div>
+            <button class="btn" id="recordBtn" style="width:100%;">📝 Record this measurement</button>
+            <div style="max-height:230px; overflow:auto; margin-top:10px;">
+              <table class="data-table" id="dataTable"><thead><tr><th>Object</th><th>Place</th><th>Mass (g)</th><th>Weight (N)</th><th class="npk">N per kg</th><th></th></tr></thead><tbody></tbody></table>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+              <button class="btn ghost" id="patBtn" style="font-size:12.5px; padding:7px 14px;">🔍 Reveal the pattern</button>
+              <button class="btn ghost" id="clearBtn" style="font-size:12.5px; padding:7px 14px;">↺ Clear table</button>
+            </div>
+          </div>
+        </div>
+        <div class="box amber" style="margin-top:18px;"><div class="box-head">🔬 Questions</div><div class="box-body">
+          <p><strong>1.</strong> Record at least 4 objects on <strong>Earth</strong>. Compare the grams with the newtons. What pattern do you see?</p>
+          <p><strong>2.</strong> 🕵️ One of your results might NOT fit the pattern (the bag swung!). Find it and press <strong>🔁 Repeat</strong>.</p>
+          <p><strong>3.</strong> One kilogram of mass has a weight of ______ on Earth.</p>
+          <p style="margin:0;"><strong>4.</strong> Now weigh the same object on the Moon. Did the <strong>mass</strong> change? Did the <strong>weight</strong> change? Explain why.</p>
+        </div></div>
+        <div class="hint" style="margin-top:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> On Earth we round gravity to 10 N for every kilogram. Real forcemeters in our lab go up to 10 N or 50 N.</div>
+      </div>
+    </section>
+
+    <!-- 7 CFU -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Check your understanding</div>
+        <h1 class="slide-title">What did the Forcemeter Lab show?</h1>
+        <div class="scenario">
+          <p><strong>Question 1:</strong> One kilogram of anything has a weight of about ______ on Earth.</p>
+          <div class="quiz-opts" data-feedback="Best answer: C. On Earth, gravity pulls with about 10 newtons on every kilogram. So 1 kg ≈ 10 N, 500 g ≈ 5 N, and an apple (100 g) ≈ 1 N.">
+            <button class="quiz-opt" data-correct="false"><span class="quiz-letter">A</span>1 N</button>
+            <button class="quiz-opt" data-correct="false"><span class="quiz-letter">B</span>1 kg</button>
+            <button class="quiz-opt" data-correct="true"><span class="quiz-letter">C</span>10 N</button>
+            <button class="quiz-opt" data-correct="false"><span class="quiz-letter">D</span>100 N</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <div class="scenario" style="margin-top:18px;">
+          <p><strong>Question 2:</strong> Nong Pim takes a 2 kg bag of rice to the Moon. What happens?</p>
+          <div class="quiz-opts" data-feedback="Best answer: A. The rice still has the same amount of matter (2 kg), but the Moon has less mass than Earth, so its gravity is weaker. The rice weighs about 3 N instead of 20 N.">
+            <button class="quiz-opt" data-correct="true"><span class="quiz-letter">A</span>Mass stays 2 kg, weight gets smaller</button>
+            <button class="quiz-opt" data-correct="false"><span class="quiz-letter">B</span>Mass and weight both get smaller</button>
+            <button class="quiz-opt" data-correct="false"><span class="quiz-letter">C</span>Mass gets smaller, weight stays the same</button>
+            <button class="quiz-opt" data-correct="false"><span class="quiz-letter">D</span>Nothing changes at all</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+        <div class="meet"><div class="meet-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 00-6 0v4M5 9h14l-1 11H6z"/></svg></div>
+          <div><div class="meet-label">Show me boards</div><p>Hold up fingers for your answer: 1 = A, 2 = B, 3 = C, 4 = D. Then tap to reveal.</p></div></div>
+      </div>
+    </section>
+
+    <!-- 8 WEIGHTLESSNESS -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Explore &middot; Weightlessness</div>
+        <h1 class="slide-title">Why do astronauts float on the Space Station?</h1>
+        <p class="lede">The International Space Station is still pulled by Earth's gravity. It's <strong>falling</strong> towards Earth all the time, but it moves forward so fast that it keeps missing! Everything inside falls together, so astronauts float and feel <strong>weightless</strong>. Tap each card to find out what that does to the body.</p>
+        <div class="sort-grid" id="wlGrid"></div>
+        <div class="meet"><div class="meet-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+          <div><div class="meet-label">Partner talk</div><p>Why do you think spacecraft have all the writing on the walls pointing the same way? How could astronauts eat and drink in space?</p></div></div>
+        <div class="nb"><span class="nb-ico">📓</span><p>List <strong>three ways</strong> weightlessness affects astronauts.</p></div>
+      </div>
+    </section>
+
+    <!-- 9 GAME -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Game time &middot; 60 seconds</div>
+        <h1 class="slide-title">🚀 Gravity Rush</h1>
+        <p class="lede" style="margin-bottom:14px;">Answer as fast as you can. Get answers right in a row to build your <strong>combo</strong> (up to ×5). A wrong answer costs <strong>5 seconds</strong>. Fly your rocket to the Moon! Keys <strong>1–4</strong> work too.</p>
+        <div class="game" id="game">
+          <div class="g-hud">
+            <span class="g-stat" id="gTime">⏱️ 60</span>
+            <span class="g-stat" id="gScore">⭐ 0</span>
+            <span class="g-stat" id="gCombo">🔥 ×1</span>
+            <span class="g-stat" id="gBest">🏆 Best: 0</span>
+          </div>
+          <div class="g-q" id="gQ"></div>
+          <div class="g-opts" id="gOpts"></div>
+          <div class="g-track"><div class="g-fill" id="gFill"></div><span class="g-rocket" id="gRocket">🚀</span><span class="g-goal">🌕</span></div>
+          <div class="g-overlay" id="gOver">
+            <div style="font-size:54px;">🚀</div>
+            <h2>Gravity Rush</h2>
+            <p>Mass or weight? Newtons or kilograms? Earth or Jupiter?<br>60 seconds. How high can you fly?</p>
+            <button class="g-start" id="gStart">▶ Play</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 PLENARY -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Plenary &middot; 7 minutes</div>
+        <h1 class="slide-title">Make a conclusion</h1>
+        <p class="lede">Use your table and what you learned to write a conclusion in your notebook. Use the sentence starters.</p>
+        <div class="frame-card">
+          <div class="frame-line"><span class="fn">1</span><span>Mass is <span class="frame-blank">______</span> and is measured in <span class="frame-blank">______</span>.</span></div>
+          <div class="frame-line"><span class="fn">2</span><span>Weight is <span class="frame-blank">______</span> and is measured in <span class="frame-blank">______</span>.</span></div>
+          <div class="frame-line"><span class="fn">3</span><span>In the lab, I found that 1 kg has a weight of <span class="frame-blank">______</span> on Earth.</span></div>
+          <div class="frame-line"><span class="fn">4</span><span>On the Moon, an object's mass <span class="frame-blank">______</span> but its weight <span class="frame-blank">______</span> because <span class="frame-blank">______</span>.</span></div>
+          <div class="frame-line"><span class="fn">5</span><span>I was right / wrong in my prediction because <span class="frame-blank">______</span>.</span></div>
+          <div style="margin-top:14px;"><button class="btn ghost" id="exampleBtn">💡 Show me an example</button></div>
+          <div class="example-box" id="exampleBox">Tap the button to see an example sentence.</div>
+          <div class="challenge">⭐ <strong>Challenge:</strong> explain why astronauts on the Moon still need heavy suits and boots.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 GLOSSARY -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Reference</div>
+        <h1 class="slide-title">Glossary: tap a card to flip it</h1>
+        <div class="gloss-grid" id="glossGrid"></div>
+      </div>
+    </section>
+
+    <!-- 12 WRAP-UP -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="eyebrow">Wrap-up</div>
+        <h1 class="slide-title">Look what I can do!</h1>
+        <p class="lede">Tick each one you can honestly do now.</p>
+        <div class="assess-list" id="assessList"></div>
+        <div class="assess-progress"><div class="assess-fill" id="assessFill"></div></div>
+        <div class="box sky" style="margin-top:22px;"><div class="box-head">🤝 How are we doing?</div><div class="box-body" id="hwBox"></div></div>
+        <div class="box green" style="margin-top:16px;"><div class="box-head">What comes next</div><div class="box-body"><p style="margin:0;">Next lesson: <strong>5.2 The effects of forces</strong>. Is a ping-pong ball sitting on a table at rest or moving? Are there any forces acting on it? Come ready to draw force arrows! 🏓</p></div></div>
+      </div>
+    </section>
+
+  </div>
+
+  <button class="navbtn" id="prevBtn" onclick="prevSlide()" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <button class="navbtn" id="nextBtn" onclick="nextSlide()" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg></button>
+</div>
+
+<script>
+/* ============ navigation ============ */
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+let idx = 0;
+const dotsWrap = document.getElementById('dots');
+slides.forEach((s,i)=>{ const d=document.createElement('button'); d.className='dot'+(i===0?' active':''); d.setAttribute('aria-label','Go to slide '+(i+1)); d.onclick=()=>goTo(i); dotsWrap.appendChild(d); });
+function render(){
+  slides.forEach((s,i)=> s.classList.toggle('active', i===idx));
+  document.querySelectorAll('.dot').forEach((d,i)=> d.classList.toggle('active', i===idx));
+  document.getElementById('counter').textContent = (idx+1)+' / '+total;
+  document.getElementById('prevBtn').classList.toggle('disabled', idx===0);
+  document.getElementById('nextBtn').classList.toggle('disabled', idx===total-1);
+  slides[idx].scrollTop = 0;
+}
+function goTo(i){ idx=Math.max(0,Math.min(total-1,i)); render(); }
+function nextSlide(){ goTo(idx+1); } function prevSlide(){ goTo(idx-1); }
+document.addEventListener('keydown', e=>{
+  if(e.target && e.target.tagName==='INPUT') return;
+  if(game.running && ['1','2','3','4'].includes(e.key)){ const b=document.querySelectorAll('#gOpts .g-opt')[+e.key-1]; if(b) b.click(); return; }
+  if(e.key==='ArrowRight') nextSlide();
+  if(e.key==='ArrowLeft') prevSlide();
+});
+
+/* stars on cover */
+const cover=document.getElementById('cover');
+for(let i=0;i<70;i++){ const s=document.createElement('div'); s.className='star'; const z=1+((i*7)%3); s.style.cssText=`width:${z}px;height:${z}px;left:${(i*137)%100}%;top:${(i*61)%100}%;animation-delay:${(i%10)/3}s`; cover.appendChild(s); }
+
+/* objectives */
+document.querySelectorAll('.obj-card').forEach(c=> c.addEventListener('click', ()=> c.classList.toggle('done')));
+
+/* ============ quizzes ============ */
+document.querySelectorAll('.quiz-opts').forEach(group=>{
+  const fb = group.parentElement.querySelector('.quiz-feedback');
+  group.querySelectorAll('.quiz-opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      group.querySelectorAll('.quiz-opt').forEach(b=>{ b.disabled=true; if(b.dataset.correct==='true') b.classList.add('correct'); });
+      if(btn.dataset.correct!=='true') btn.classList.add('wrong');
+      fb.textContent = (btn.dataset.correct==='true' ? '✅ Well done! ' : '🤔 Not quite. ') + group.dataset.feedback;
+      fb.classList.add('show');
+    });
+  });
+});
+
+/* ============ mass / weight sort ============ */
+const clues = [
+  ['measured in kilograms (kg)','mass'],['measured in newtons (N)','weight'],
+  ['the amount of matter in an object','mass'],['the pull of gravity on an object','weight'],
+  ['stays the same on the Moon','mass'],['gets smaller on the Moon','weight'],
+  ['measured with a forcemeter','weight'],['measured with a scale or balance','mass'],
+  ['"The baby is 3.6 kg"','mass'],['"The apple pulls down with 1 N"','weight']
+];
+const pool=document.getElementById('chipPool');
+let selChip=null;
+function buildSort(){
+  pool.innerHTML=''; document.querySelectorAll('.bucket .chips').forEach(c=>c.innerHTML='');
+  selChip=null;
+  [...clues].sort(()=>Math.random()-.5).forEach(([t,a])=>{
+    const b=document.createElement('button'); b.className='mchip'; b.textContent=t; b.dataset.a=a;
+    b.addEventListener('click', e=>{ e.stopPropagation();
+      if(b.parentElement!==pool){ pool.appendChild(b); b.classList.remove('ok','bad'); updateSortScore(); return; }
+      document.querySelectorAll('.mchip').forEach(x=>x.classList.remove('sel'));
+      selChip = selChip===b ? null : b; if(selChip) b.classList.add('sel');
+      document.querySelectorAll('.bucket').forEach(k=>k.classList.toggle('armed', !!selChip));
+    });
+    pool.appendChild(b);
+  });
+  updateSortScore();
+}
+document.querySelectorAll('.bucket').forEach(k=> k.addEventListener('click', ()=>{
+  if(!selChip) return;
+  selChip.classList.remove('sel'); k.querySelector('.chips').appendChild(selChip); selChip=null;
+  document.querySelectorAll('.bucket').forEach(x=>x.classList.remove('armed')); updateSortScore();
+}));
+function updateSortScore(){ const n=document.querySelectorAll('.bucket .mchip').length; document.getElementById('sortScore').textContent=`Sorted: ${n} / ${clues.length}`; }
+document.getElementById('sortCheck').addEventListener('click', ()=>{
+  let right=0;
+  document.querySelectorAll('.bucket').forEach(k=> k.querySelectorAll('.mchip').forEach(c=>{
+    const ok=c.dataset.a===k.dataset.b; c.classList.toggle('ok',ok); c.classList.toggle('bad',!ok); if(ok) right++;
+  }));
+  document.getElementById('sortScore').textContent = `✅ ${right} / ${clues.length} correct` + (right===clues.length?' 🎉 Perfect!':'  (tap a red clue to send it back)');
+});
+document.getElementById('sortReset').addEventListener('click', buildSort);
+buildSort();
+
+/* ============ forcemeter lab ============ */
+const OBJS=[{e:'🍎',n:'Apple',g:100},{e:'✏️',n:'Pencil case',g:300},{e:'📘',n:'Book',g:500},{e:'🧴',n:'Water bottle',g:1000},{e:'🍚',n:'Bag of rice',g:2000},{e:'🎳',n:'Bowling ball',g:5000}];
+const PLACES=[{e:'🌍',n:'Earth',gr:10,bg:'#DCE8F4',ink:'#20232B'},{e:'🌕',n:'Moon',gr:1.6,bg:'#2A2F45',ink:'#FFFFFF'},{e:'🔴',n:'Mars',gr:3.7,bg:'#F3D2C1',ink:'#20232B'},{e:'🪐',n:'Jupiter',gr:25,bg:'#F1E2C8',ink:'#20232B'}];
+const fm={o:0,p:0}; const MAXN=60, TOP=70, PXN=4;
+function segBuild(id,list,key){
+  const w=document.getElementById(id);
+  list.forEach((it,i)=>{ const b=document.createElement('button'); b.textContent=it.e+' '+it.n; if(i===0) b.className='on';
+    b.addEventListener('click',()=>{ w.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); fm[key]=i; drawFM(); }); w.appendChild(b); });
+}
+segBuild('objSeg',OBJS,'o'); segBuild('placeSeg',PLACES,'p');
+const fmSvg=document.getElementById('fmSvg');
+function weightOf(o,p){ return OBJS[o].g/1000*PLACES[p].gr; }
+function drawFM(){
+  const o=OBJS[fm.o], p=PLACES[fm.p], N=weightOf(fm.o,fm.p), shown=Math.min(N,MAXN), over=N>MAXN;
+  let ticks='';
+  for(let n=0;n<=MAXN;n+=2){ const y=TOP+20+n*PXN; const big=n%10===0;
+    ticks+=`<line x1="${big?150:158}" y1="${y}" x2="170" y2="${y}" stroke="#585E6C" stroke-width="${big?2:1}"/>`;
+    if(big) ticks+=`<text x="142" y="${y+4}" text-anchor="end" font-family="Poppins" font-size="12" font-weight="700" fill="#20232B">${n}</text>`; }
+  const py=TOP+20+shown*PXN, drop=shown*1.0;
+  fmSvg.innerHTML=`
+  <rect width="600" height="460" fill="${p.bg}"/>
+  <text x="20" y="34" font-family="Poppins" font-weight="800" font-size="20" fill="${p.ink}">${p.e} ${p.n}</text>
+  <text x="20" y="54" font-family="Inter" font-size="12" fill="${p.ink}" opacity=".8">Gravity: ${p.gr} N for every kg</text>
+  <circle cx="160" cy="${TOP-22}" r="14" fill="none" stroke="#585E6C" stroke-width="4"/>
+  <rect x="125" y="${TOP}" width="70" height="${MAXN*PXN+40}" rx="22" fill="#9FD0F2" stroke="#2B79C9" stroke-width="3"/>
+  <rect x="135" y="${TOP+12}" width="50" height="${MAXN*PXN+16}" rx="10" fill="#fff"/>
+  <text x="160" y="${TOP+10}" text-anchor="middle" font-family="Inter" font-size="9" fill="#123D28">newtons</text>
+  ${ticks}
+  <line x1="172" y1="${TOP+20}" x2="172" y2="${py}" stroke="#585E6C" stroke-width="2" stroke-dasharray="3 2"/>
+  <polygon points="172,${py} 186,${py-6} 186,${py+6}" fill="#E0563F" style="transition:.4s"/>
+  <g transform="translate(0,${drop})" style="transition:.4s">
+    <rect x="152" y="${TOP+MAXN*PXN+40}" width="16" height="30" fill="#585E6C"/>
+    <path d="M160,${TOP+MAXN*PXN+70} q12,8 0,18 q-10,6 -4,-4" fill="none" stroke="#585E6C" stroke-width="3"/>
+    <ellipse cx="160" cy="${TOP+MAXN*PXN+108}" rx="26" ry="22" fill="#E8F1FB" stroke="#2B79C9" opacity=".9"/>
+    <text x="160" y="${TOP+MAXN*PXN+118}" text-anchor="middle" font-size="28">${o.e}</text>
+  </g>
+  <text x="225" y="${py+5}" font-family="Poppins" font-weight="800" font-size="20" fill="${p.ink}">${over?'MAX!':N.toFixed(1)+' N'}</text>
+  <rect x="360" y="330" width="190" height="34" rx="8" fill="#585E6C"/>
+  <rect x="345" y="318" width="220" height="14" rx="6" fill="#20232B"/>
+  <rect x="405" y="338" width="100" height="20" rx="4" fill="#C8F5D8"/>
+  <text x="455" y="353" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="14" fill="#123D28">${o.g} g</text>
+  <text x="455" y="310" text-anchor="middle" font-size="46">${o.e}</text>
+  <text x="455" y="395" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="13" fill="${p.ink}">Balance (mass)</text>
+  <text x="455" y="412" text-anchor="middle" font-family="Inter" font-size="11" fill="${p.ink}" opacity=".8">Same on every world!</text>`;
+  const pill=document.getElementById('fmPlace'); pill.textContent=p.e+' '+p.n; pill.className='status-pill '+(over?'red':'safe');
+  document.getElementById('fmRead').textContent=`Mass: ${o.g} g · Weight: ${over?'more than 60':N.toFixed(1)} N`;
+  document.getElementById('fmNote').innerHTML = over ? '⚠️ <strong>Too heavy for this forcemeter!</strong> We would need a stronger one. Real weight: '+N.toFixed(0)+' N.'
+    : (fm.p===0 ? 'Notice: on Earth, the newtons are always about <strong>grams ÷ 100</strong>.' : `On Earth this would weigh <strong>${(o.g/100).toFixed(1)} N</strong>. The mass hasn't changed, only gravity!`);
+}
+drawFM();
+let recCount=0; const tbody=document.querySelector('#dataTable tbody');
+document.getElementById('recordBtn').addEventListener('click', ()=>{
+  recCount++;
+  const o=OBJS[fm.o], p=PLACES[fm.p], N=weightOf(fm.o,fm.p);
+  const odd = recCount===3; let shown = odd ? N + (N>4 ? -3 : 3) : N;
+  const tr=document.createElement('tr');
+  const fmt=v=> v>MAXN ? '>60' : v.toFixed(1);
+  tr.innerHTML=`<td>${o.e} ${o.n}</td><td>${p.e} ${p.n}</td><td>${o.g}</td><td class="wv">${fmt(shown)}</td><td class="npk">${(shown/(o.g/1000)).toFixed(1)}</td><td><button class="rep">🔁 Repeat</button></td>`;
+  tr.querySelector('.rep').addEventListener('click', ()=>{ tr.querySelector('.wv').textContent=fmt(N); tr.querySelector('.npk').textContent=(N/(o.g/1000)).toFixed(1);
+    const r=tr.querySelector('.rep'); r.textContent= odd ? '✓ Fixed!' : '✓ Same'; r.disabled=true; });
+  tbody.appendChild(tr);
+});
+document.getElementById('patBtn').addEventListener('click', ()=> document.getElementById('dataTable').classList.toggle('showpat'));
+document.getElementById('clearBtn').addEventListener('click', ()=>{ tbody.innerHTML=''; recCount=0; });
+
+/* ============ weightlessness cards ============ */
+const wl=[
+  {e:'🦴',q:'What happens to astronauts\' bones?',a:'Calcium leaves the bones in urine, so bones get weaker and break more easily.'},
+  {e:'💪',q:'What happens to their muscles?',a:'Muscles get weak because they don\'t have to fight gravity. Astronauts exercise for 2 hours every day!'},
+  {e:'🙃',q:'Which way is "up"?',a:'Their sense of up and down gets confused. One astronaut said he lost track of his arms and legs at night!'},
+  {e:'🧗',q:'How do they work outside the spacecraft?',a:'Spacecraft have extra handholds and footholds so astronauts don\'t float away.'},
+  {e:'🏥',q:'What is rehabilitation?',a:'After a 6-month mission, astronauts spend months re-training their bodies to live with Earth\'s gravity.'},
+  {e:'⚖️',q:'What is an astronaut\'s mass on the Space Station?',a:'The same as on Earth! They still have the same amount of matter. Only the feeling of weight disappears.'}
+];
+const wlGrid=document.getElementById('wlGrid');
+wl.forEach(w=>{ const c=document.createElement('div'); c.className='sort-card';
+  c.innerHTML=`<span class="se">${w.e}</span><p class="sort-q">${w.q}</p><div class="sort-hint">Think, then tap to reveal</div><div class="sort-reveal"><p class="sort-explain">${w.a}</p></div>`;
+  c.addEventListener('click',()=>c.classList.toggle('open')); wlGrid.appendChild(c); });
+
+/* ============ GRAVITY RUSH ============ */
+const things=[['🐶','dog',6],['🐱','cat',4],['🚲','bike',12],['🎒','backpack',3],['🍉','watermelon',5],['📺','TV',18],['🧒','Year 6 student',36],['🐢','tortoise',24]];
+const statements=[['Measured in newtons','Weight'],['Measured in kilograms','Mass'],['Changes on the Moon','Weight'],['Stays the same on Jupiter','Mass'],['The amount of matter in you','Mass'],['The pull of gravity on you','Weight'],['A forcemeter measures this','Weight'],['A kitchen balance measures this','Mass'],['Becomes almost zero on the Space Station','Weight']];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function makeQ(){
+  const t=Math.floor(Math.random()*6);
+  if(t===0){ const [s,a]=rnd(statements); return {q:`⚖️ Mass or weight?<br>"${s}"`, opts:['Mass','Weight'], a}; }
+  if(t===1){ const [e,n,m]=rnd(things); const a=`${m*10} N`; return {q:`${e} A ${n} has a mass of ${m} kg.<br>What is its weight on Earth?`, opts:shuffle([a,`${m} N`,`${m*100} N`,`${m*10} kg`]), a}; }
+  if(t===2){ const [e,n,m]=rnd(things); const a=`${m} kg`; return {q:`${e} A ${m} kg ${n} goes to the Moon 🌕.<br>What is its MASS there?`, opts:shuffle([a,`${Math.round(m/6*10)/10} kg`,'0 kg',`${m*10} kg`]), a}; }
+  if(t===3){ const most=Math.random()<.5; const a= most?'🪐 Jupiter':'🌕 Moon'; return {q:`Where would a rock <strong>weigh the ${most?'MOST':'LEAST'}</strong>?`, opts:shuffle(['🌍 Earth','🌕 Moon','🔴 Mars','🪐 Jupiter']), a}; }
+  if(t===4){ const m=rnd([6,12,18,30,48,60]); const E=m*10, a=`${E/6} N`; return {q:`🧑‍🚀 An astronaut weighs ${E} N on Earth. The Moon's gravity is about ⅙ of Earth's. On the Moon they weigh about…`, opts:shuffle([a,`${E} N`,`${E*6} N`,'0 N']), a}; }
+  const tq=rnd([['Which tool measures weight?','Forcemeter',['Forcemeter','Ruler','Thermometer','Balance']],['Weight is measured in…','newtons',['newtons','kilograms','metres','litres']],['Weight is a…','force',['force','liquid','colour','length']],['Who are newtons named after?','Isaac Newton',['Isaac Newton','Neil Armstrong','Albert Einstein','Marie Curie']]]);
+  return {q:'🧠 '+tq[0], opts:shuffle(tq[2]), a:tq[1]};
+}
+const game={running:false,time:60,score:0,streak:0,best:0,timer:null,cur:null,lock:false};
+try{ game.best=+localStorage.getItem('gravityRushBest')||0; }catch(e){}
+const $=id=>document.getElementById(id);
+function hud(){
+  $('gTime').textContent='⏱️ '+Math.max(0,Math.ceil(game.time)); $('gTime').classList.toggle('low',game.time<=10);
+  $('gScore').textContent='⭐ '+game.score;
+  const mult=Math.min(5,1+Math.floor(game.streak/3)); $('gCombo').textContent='🔥 ×'+mult+(game.streak?` (${game.streak} in a row)`:''); $('gCombo').classList.toggle('hot',mult>1);
+  $('gBest').textContent='🏆 Best: '+game.best;
+  const pct=Math.min(100,game.score/400*100); $('gFill').style.width=pct+'%'; $('gRocket').style.left=`calc(${pct}% - 13px)`;
+}
+function nextQ(){
+  game.cur=makeQ(); game.lock=false;
+  $('gQ').innerHTML=game.cur.q;
+  $('gOpts').innerHTML=''; $('gOpts').style.gridTemplateColumns = game.cur.opts.length===2?'1fr 1fr':'1fr 1fr';
+  game.cur.opts.forEach((o,i)=>{ const b=document.createElement('button'); b.className='g-opt'; b.innerHTML=`<span class="k">${i+1}</span>${o}`;
+    b.addEventListener('click',()=>answer(b,o)); $('gOpts').appendChild(b); });
+}
+function pop(text,el){ const r=el.getBoundingClientRect(), g=$('game').getBoundingClientRect(); const p=document.createElement('div'); p.className='pop'; p.textContent=text; p.style.left=(r.left-g.left+r.width/2-30)+'px'; p.style.top=(r.top-g.top-10)+'px'; $('game').appendChild(p); setTimeout(()=>p.remove(),900); }
+function answer(btn,o){
+  if(!game.running||game.lock) return; game.lock=true;
+  if(o===game.cur.a){
+    game.streak++; const mult=Math.min(5,1+Math.floor((game.streak-1)/3)); const pts=10*mult; game.score+=pts;
+    btn.classList.add('right'); pop('+'+pts+(mult>1?' 🔥':''),btn);
+  } else {
+    game.streak=0; game.time-=5; btn.classList.add('wrongo'); $('game').classList.remove('shake'); void $('game').offsetWidth; $('game').classList.add('shake'); pop('−5 s',btn);
+    document.querySelectorAll('#gOpts .g-opt').forEach(b=>{ if(b.textContent.slice(1)===game.cur.a) b.classList.add('right'); });
+  }
+  hud(); setTimeout(()=>{ if(game.running) nextQ(); }, o===game.cur.a?350:900);
+}
+function rank(s){ return s<60?'🧑‍🚀 Space Cadet':s<150?'🌕 Moonwalker':s<250?'🛰️ Astronaut':s<400?'🚀 Rocket Scientist':'🪐 Gravity Master'; }
+function countdown(n){
+  $('gOver').innerHTML=`<div class="g-big">${n||'GO!'}</div>`;
+  if(n>0) setTimeout(()=>countdown(n-1),600); else setTimeout(startRun,450);
+}
+function startRun(){
+  $('gOver').style.display='none'; Object.assign(game,{running:true,time:60,score:0,streak:0}); hud(); nextQ();
+  clearInterval(game.timer);
+  game.timer=setInterval(()=>{ game.time-=0.1; hud(); if(game.time<=0) endRun(); },100);
+}
+function endRun(){
+  game.running=false; clearInterval(game.timer);
+  const newBest=game.score>game.best; if(newBest){ game.best=game.score; try{ localStorage.setItem('gravityRushBest',game.best); }catch(e){} }
+  hud();
+  $('gOver').style.display='flex';
+  $('gOver').innerHTML=`<div style="font-size:50px;">${game.score>=400?'🌕🎉':'🚀'}</div><h2>${game.score} points</h2>
+    <p style="font-size:20px; font-family:Poppins; font-weight:700; color:#FFD166;">${rank(game.score)}</p>
+    <p>${newBest?'🏆 NEW BEST SCORE!':'Best so far: '+game.best}${game.score<400?'<br>Reach 400 to land on the Moon!':'<br>You landed on the Moon!'}</p>
+    <button class="g-start" id="gAgain">↻ Play again</button>`;
+  $('gAgain').addEventListener('click',()=>countdown(3));
+}
+$('gStart').addEventListener('click',()=>countdown(3));
+hud();
+
+/* ============ plenary examples ============ */
+const examples=[
+  'Mass is the amount of matter in an object and is measured in kilograms (kg).',
+  'Weight is the force of gravity pulling on an object and is measured in newtons (N).',
+  'In the lab, I found that 1 kg has a weight of about 10 N on Earth.',
+  'On the Moon, an object\'s mass stays the same but its weight gets smaller because the Moon has less mass than Earth, so its gravity is weaker.',
+  'I was wrong in my prediction because I thought there was no gravity on the Moon, but there is, it\'s just weaker.'
+];
+let exI=0; $('exampleBtn').addEventListener('click',()=>{ $('exampleBox').textContent='"'+examples[exI%examples.length]+'"'; exI++; });
+
+/* ============ glossary ============ */
+[['Mass','The amount of matter in an object. Measured in grams (g) and kilograms (kg).'],
+ ['Weight','The force of gravity pulling on an object. Measured in newtons (N).'],
+ ['Gravity','The force that pulls objects towards each other, like everything towards the centre of the Earth.'],
+ ['Newton (N)','The unit for measuring force and weight. Named after Sir Isaac Newton.'],
+ ['Forcemeter','A tool with a spring and a hook that measures force in newtons.'],
+ ['Astronaut','A person trained to travel and work in space.'],
+ ['Satellite','An object that orbits a planet. The Moon is a natural satellite.'],
+ ['Orbit','The curved path an object takes around a planet or star.'],
+ ['Weightlessness','The floating feeling astronauts have when everything is falling together in orbit.'],
+ ['Rehabilitation','Training the body to get strong again, like astronauts do back on Earth.'],
+ ['Matter','Anything that takes up space and has mass.'],
+ ['Pattern','Something in your results that repeats or follows a rule.']
+].forEach(([t,d])=>{ const c=document.createElement('div'); c.className='gloss-card'; c.innerHTML=`<div class="gloss-inner"><div class="gloss-face front">${t}</div><div class="gloss-face back">${d}</div></div>`; c.addEventListener('click',()=>c.classList.toggle('flip')); $('glossGrid').appendChild(c); });
+
+/* ============ wrap-up ============ */
+const can=['I can describe the difference between mass measured in grams (g) and kilograms (kg) and weight measured in newtons (N).','I can measure the mass and weight of objects and practise pattern seeking.','I can understand how gravity affects weight.','I know that when gravity changes, weight changes but mass does not.','I can record measurements in a table.','I can describe a pattern in results, identify results that do not fit and repeat them.','I can make a conclusion from results using scientific knowledge.'];
+can.forEach(t=>{ const it=document.createElement('div'); it.className='assess-item';
+  it.innerHTML=`<div class="assess-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div><p>${t}</p>`;
+  it.addEventListener('click',()=>{ it.classList.toggle('checked'); $('assessFill').style.width=(document.querySelectorAll('.assess-item.checked').length/can.length*100)+'%'; });
+  $('assessList').appendChild(it); });
+['Did your group work well as a team?','Did you take turns to use the equipment?','Did everyone help to clear up afterwards?'].forEach(q=>{
+  const r=document.createElement('div'); r.className='hw-row'; r.innerHTML=`<span>${q}</span><span class="faces"><button class="face">😊</button><button class="face">😐</button><button class="face">☹️</button></span>`;
+  r.querySelectorAll('.face').forEach(f=>f.addEventListener('click',()=>{ r.querySelectorAll('.face').forEach(x=>x.classList.remove('on')); f.classList.add('on'); }));
+  $('hwBox').appendChild(r); });
+
+render();
+</script>
+</body>
+</html>
