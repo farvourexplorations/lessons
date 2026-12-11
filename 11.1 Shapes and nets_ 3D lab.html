@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>11.1 Shapes and nets: 3D lab</title>
+<meta name="claude:search" content="An interactive Year 6 maths lesson on 3D shapes and nets. Learners rotate 3D shapes, fold and unfold nets, build cube nets on a grid, split compound shapes, match prism nets, fill shapes to make cuboids and find surface area. Bright indigo and coral classroom deck with dot navigation, ending in a workbook handoff.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright, encouraging maths lab for 10–11 year olds; short words, big targets.
+   IDEA: a cardboard-box factory workbench: flat nets fold into real 3D shapes.
+   PICTURE: one live 3D stage per station that learners spin and fold.
+   COLOUR and TYPE: indigo field, coral action, amber "open your book"; Poppins headings, Inter body.
+   LAYOUT: one station per screen, stage left, task panel right, dot nav at the foot. */
+:root{color-scheme:light dark;--bg:light-dark(#F6F5FF,#13112E);--card:light-dark(#FFFFFF,#1F1C45);--ink:light-dark(#1E1B4B,#ECEBFF);--soft:light-dark(#5D5A8A,#B5B2E0);--line:light-dark(#E3E0FA,#34306B);--ind:#4338CA;--ind2:#6B67E0;--cor:#FF6B5B;--amb:#F5B63A;--ok:#1F9D74;--bad:#E04848;--stage:light-dark(#ECEAFF,#1A1740)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,button,.p{font-family:Poppins,system-ui,sans-serif}
+button{font:600 16px Poppins,sans-serif;border:0;cursor:pointer;color:inherit;background:none;min-height:44px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:flex;flex-direction:column}
+.scr{flex:1;display:none;padding:22px clamp(14px,3vw,40px) 8px;overflow-y:auto;animation:fade .35s ease}
+.scr.on{display:flex;flex-direction:column}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.chev{display:inline-flex;align-items:center;background:var(--ind);color:#fff;font:700 14px Poppins;padding:6px 26px 6px 14px;clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%)}
+.chev.c{background:var(--cor)}
+.tag{font:600 13px Poppins;color:#9A5B00;background:#FFF4D6;border:2px solid var(--amb);border-radius:999px;padding:3px 12px}
+h2{font-size:clamp(26px,3.2vw,38px);line-height:1.08;margin:6px 0 4px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 14px;max-width:70ch}
+.body{flex:1;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;min-height:0}
+.stage{position:relative;background:radial-gradient(ellipse at 50% 35%,light-dark(#fff,#2A2660) 0%,var(--stage) 70%);border-radius:24px;min-height:380px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--line)}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;cursor:grab}
+.hint{position:absolute;left:14px;bottom:12px;font:600 12px Poppins;color:var(--soft);background:var(--card);padding:4px 10px;border-radius:999px;pointer-events:none;opacity:.9}
+.panel{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding-bottom:6px}
+.card{background:var(--card);border-radius:20px;padding:16px 18px;box-shadow:0 5px 0 var(--line)}
+.lbl{font:700 13px Poppins;color:var(--cor);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px 12px;font-size:14px;position:relative}
+.chip.on{background:var(--ind);border-color:var(--ind);color:#fff}
+.chip .n{position:absolute;top:-8px;right:-8px;background:var(--cor);color:#fff;border-radius:999px;font-size:12px;min-width:22px;height:22px;display:grid;place-items:center}
+.btn{background:var(--cor);color:#fff;border-radius:14px;padding:8px 18px;box-shadow:0 4px 0 #C94A3D}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #C94A3D}
+.btn.i{background:var(--ind);box-shadow:0 4px 0 #2B2490}
+.btn.g{background:var(--bg);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb{border-radius:16px;padding:12px 16px;font-weight:600;display:none}
+.fb.ok{display:block;background:light-dark(#E2F7EF,#123D31);color:light-dark(#0F6A4E,#8EE6C4)}
+.fb.no{display:block;background:light-dark(#FDE8E6,#4A1D1D);color:light-dark(#A8322A,#FFB4AA)}
+.fb.info{display:block;background:light-dark(#FFF4D6,#3D3214);color:light-dark(#7A4A00,#FCD98A)}
+input[type=range]{width:100%;accent-color:var(--cor);height:34px}
+.big{font:800 40px Poppins;line-height:1}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 14px 14px}
+#dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#dots button{width:14px;height:14px;min-height:14px;border-radius:999px;background:var(--line);padding:0;transition:width .25s}
+#dots button.on{background:var(--cor);width:34px}
+#nav .arr{width:48px;height:48px;border-radius:50%;background:var(--card);box-shadow:0 4px 0 var(--line);font-size:22px}
+@media(max-width:820px){body{overflow:auto}.body{grid-template-columns:1fr}.stage{min-height:340px}}
+</style>
+<div id="app">
+
+<!-- 0 TITLE -->
+<section class="scr on" data-i="0">
+<style>
+.hero{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.hero h1{font:800 clamp(44px,6vw,76px)/1 Poppins;margin:14px 0 12px}
+.hero h1 span{color:var(--cor)}
+.obj{display:grid;gap:12px;margin-top:18px}
+.obj button{text-align:left;display:flex;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:12px 16px;box-shadow:0 5px 0 var(--line);font-weight:600;font-size:17px;transition:.2s}
+.obj button i{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-style:normal;color:#fff}
+.obj button.done{background:light-dark(#E2F7EF,#123D31)}
+.obj button.done i{background:var(--ok);border-color:var(--ok)}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+</style>
+<div class="hd"><span class="chev c">Unit 11 · 3D shapes</span></div>
+<div class="hero">
+  <div>
+    <h1>Shapes<br>and <span>nets</span> lab</h1>
+    <p class="sub" style="font-size:18px">Spin it. Fold it. Split it. Then show what you know in your workbook.</p>
+    <div class="obj" id="obj">
+      <button><i>✓</i>I can describe and sketch compound 3D shapes</button>
+      <button><i>✓</i>I can sketch nets of cubes, cuboids, prisms and pyramids</button>
+      <button><i>✓</i>I can link the area of 2D faces to surface area</button>
+    </div>
+    <p class="sub" style="margin-top:12px;font-size:14px">Tap a goal when you feel ready. Use the arrows or dots to move between stations.</p>
+  </div>
+  <div class="stage" id="st0" style="min-height:420px"><span class="hint">Drag to spin</span></div>
+</div>
+</section>
+
+<!-- 1 SHAPE LAB -->
+<section class="scr" data-i="1">
+<div class="hd"><span class="chev">Station 1</span></div>
+<h2>Shape lab: fold and unfold</h2>
+<p class="sub">Pick a shape. Slide to unfold it into its net. Predict the faces, edges and vertices before you tap.</p>
+<div class="body">
+  <div class="stage" id="st1"><span class="hint">Drag to spin</span></div>
+  <div class="panel">
+    <div class="card"><p class="lbl">Choose a shape</p><div class="chips" id="shapeChips"></div></div>
+    <div class="card"><p class="lbl">Fold it</p>
+      <div class="row" style="flex-wrap:nowrap"><span style="font:600 13px Poppins">Net</span><input type="range" id="fold1" min="0" max="100" value="100"><span style="font:600 13px Poppins">Shape</span></div>
+      <div class="row" style="margin-top:8px"><button class="btn i" id="play1">Play fold</button></div>
+    </div>
+    <div class="card"><p class="lbl">Predict, then tap to check</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px" id="fev"></div>
+      <p id="faceDesc" style="margin:12px 0 0;font-weight:600"></p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 2 SORT -->
+<section class="scr" data-i="2">
+<style>
+.sortgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.sc{background:var(--card);border-radius:18px;padding:8px 8px 10px;box-shadow:0 5px 0 var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;transition:background .2s}
+.sc svg{width:100%;height:auto;max-height:130px}
+.sc .row{gap:6px;justify-content:center}
+.sc button{font-size:13px;padding:4px 10px;min-height:40px;border-radius:12px;background:var(--bg);border:2px solid var(--line)}
+.sc.ok{background:light-dark(#E2F7EF,#123D31)}
+.sc .res{font:700 13px Poppins;color:var(--ok);min-height:40px;display:grid;place-items:center;text-align:center}
+</style>
+<div class="hd"><span class="chev">Station 2</span><span class="tag">Learner's Book link: Q2</span></div>
+<h2>Simple or compound?</h2>
+<p class="sub">A <b>compound shape</b> is made by joining two or more simple shapes. Sort each shape.</p>
+<div class="row" style="margin-bottom:12px"><span class="big" id="sortScore" style="font-size:28px">0 / 10</span><span class="sub" style="margin:0">sorted correctly</span><button class="btn g" id="sortReset">Start again</button></div>
+<div class="sortgrid" id="sortGrid"></div>
+</section>
+
+<!-- 3 SPLIT -->
+<section class="scr" data-i="3">
+<div class="hd"><span class="chev">Station 3</span><span class="tag">Learner's Book link: Q1 and Q3</span></div>
+<h2>Split it!</h2>
+<p class="sub">Tap <b>Split apart</b> to see the parts. Then choose the simple shapes it is made from. Tap a shape twice if there are two.</p>
+<div class="body">
+  <div class="stage" id="st3"><span class="hint">Drag to spin</span></div>
+  <div class="panel">
+    <div class="card"><div class="row" style="justify-content:space-between"><p class="lbl" style="margin:0" id="splitN">Shape 1 of 6</p><div class="row"><button class="btn i" id="splitBtn">Split apart</button></div></div></div>
+    <div class="card"><p class="lbl">It is made from…</p><div class="chips" id="partChips"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="splitCheck">Check</button><button class="btn g" id="splitClear">Clear</button><button class="btn g" id="splitNext">Next shape ›</button></div></div>
+    <div class="fb" id="splitFb"></div>
+  </div>
+</div>
+</section>
+
+<!-- 4 NET DETECTIVE -->
+<section class="scr" data-i="4">
+<style>
+.ngrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:320px}
+.ngrid button{aspect-ratio:1;border-radius:8px;background:var(--bg);border:2px dashed var(--line);min-height:0}
+.ngrid button.on{background:var(--ind2);border:2px solid var(--ind)}
+.found{display:flex;flex-wrap:wrap;gap:6px}
+.found svg{width:54px;height:54px;background:var(--bg);border-radius:8px}
+</style>
+<div class="hd"><span class="chev">Station 4</span><span class="tag">Learner's Book link: Getting started Q2</span></div>
+<h2>Net detective: will it make a cube?</h2>
+<p class="sub">Tap squares on the grid to draw a net (6 squares for a closed cube, 5 for an open cube). Then fold it. Can you find all 11 cube nets?</p>
+<div class="body">
+  <div class="stage" id="st4"><span class="hint">Drag to spin</span></div>
+  <div class="panel">
+    <div class="card"><div class="row" style="align-items:flex-start;gap:16px">
+      <div class="ngrid" id="ngrid" style="flex:1 1 200px"></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><button class="btn" id="netFold">Fold it!</button><button class="btn g" id="netClear">Clear</button><span style="font:600 14px Poppins" id="netCount">0 squares</span></div>
+    </div></div>
+    <div class="card"><p class="lbl">Or test one of these</p><div class="chips" id="presets"></div></div>
+    <div class="fb" id="netFb"></div>
+    <div class="card"><p class="lbl">Cube nets found: <span id="foundN">0</span> / 11</p><div class="found" id="found"></div></div>
+  </div>
+</div>
+</section>
+
+<!-- 5 MATCH -->
+<section class="scr" data-i="5">
+<style>
+.nets{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.nc{background:var(--card);border-radius:16px;box-shadow:0 5px 0 var(--line);padding:6px;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;min-height:0}
+.nc svg{width:100%;height:96px}
+.nc.sel{border-color:var(--cor)}
+.nc.ok{background:light-dark(#E2F7EF,#123D31)}
+.nc small{font:700 12px Poppins;color:var(--ok);min-height:18px}
+</style>
+<div class="hd"><span class="chev">Station 5</span><span class="tag">Learner's Book link: Q5 and Q6</span></div>
+<h2>Match the net</h2>
+<p class="sub">Tap a net, then tap the shape it makes. Get it right and watch it fold. Count the sides of the end faces!</p>
+<div class="body">
+  <div class="stage" id="st5"><span class="hint">Drag to spin</span></div>
+  <div class="panel">
+    <div class="card"><p class="lbl">1. Tap a net</p><div class="nets" id="nets"></div></div>
+    <div class="card"><p class="lbl">2. Tap its name</p><div class="chips" id="names"></div></div>
+    <div class="fb" id="matchFb"></div>
+  </div>
+</div>
+</section>
+
+<!-- 6 FILL -->
+<section class="scr" data-i="6">
+<div class="hd"><span class="chev">Station 6</span><span class="tag">Learner's Book link: Q7 and Think like a mathematician 2</span></div>
+<h2>Make it a cuboid</h2>
+<p class="sub">What is the <b>smallest</b> number of unit cubes you must add to make a cuboid? Spin it to see the back.</p>
+<div class="body">
+  <div class="stage" id="st6"><span class="hint">Drag to spin</span></div>
+  <div class="panel">
+    <div class="card"><p class="lbl">Puzzle</p><div class="chips" id="puzChips"></div></div>
+    <div class="card"><p class="lbl">Cubes to add</p>
+      <div class="row"><button class="btn g" id="fMinus" style="width:52px">−</button><span class="big" id="fVal" style="min-width:64px;text-align:center">0</span><button class="btn g" id="fPlus" style="width:52px">+</button></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="fCheck">Check</button><button class="btn i" id="fShow">Show me</button></div></div>
+    <div class="fb" id="fillFb"></div>
+    <div class="card" style="font-size:15px"><p class="lbl">Method tip</p>Count the cubes in the full cuboid (length × width × height). Then take away the cubes that are already there.</div>
+  </div>
+</div>
+</section>
+
+<!-- 7 SURFACE AREA -->
+<section class="scr" data-i="7">
+<div class="hd"><span class="chev">Station 7</span><span class="tag">Learner's Book link: Think like a mathematician 1</span></div>
+<h2>Surface area: unfold and add</h2>
+<p class="sub">Build a cuboid. Unfold it so you can see every face. Opposite faces are the same colour because they match.</p>
+<div class="body">
+  <div class="stage" id="st7"><span class="hint">Drag to spin</span></div>
+  <div class="panel">
+    <div class="card"><p class="lbl">Build your cuboid</p><div id="dims" style="display:grid;gap:8px"></div></div>
+    <div class="card"><p class="lbl">Fold</p><div class="row" style="flex-wrap:nowrap"><span style="font:600 13px Poppins">Net</span><input type="range" id="fold7" min="0" max="100" value="0"><span style="font:600 13px Poppins">Cuboid</span></div></div>
+    <div class="card"><p class="lbl">Your prediction (square units)</p>
+      <div class="row"><input id="saIn" inputmode="numeric" style="font:700 22px Poppins;width:110px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"><button class="btn" id="saCheck">Check</button><button class="btn g" id="saShow">Show working</button></div></div>
+    <div class="fb" id="saFb"></div>
+  </div>
+</div>
+</section>
+
+<!-- 8 WORKBOOK -->
+<section class="scr" data-i="8">
+<style>
+.wb{flex:1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:start}
+.call{background:#FFF4D6;color:#3A2A00;border:3px solid var(--amb);border-radius:22px;padding:20px 22px}
+.call h3{margin:0 0 6px;font-size:26px}
+.lv{display:grid;gap:10px;margin-top:14px}
+.lv div{background:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center}
+.lv b{font:700 14px Poppins;color:#fff;border-radius:10px;padding:4px 10px;flex:none}
+.chk{display:grid;gap:10px}
+.chk button{text-align:left;display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 5px 0 var(--line);font-size:16px}
+.chk button i{flex:none;width:30px;height:30px;border-radius:8px;border:3px solid var(--line);display:grid;place-items:center;font-style:normal;color:#fff}
+.chk button.done i{background:var(--ok);border-color:var(--ok)}
+@media(max-width:820px){.wb{grid-template-columns:1fr}}
+</style>
+<div class="hd"><span class="chev c">Your turn</span></div>
+<h2>Open your Workbook</h2>
+<p class="sub">You have spun, folded and split. Now show what you can do on paper.</p>
+<div class="wb">
+  <div class="call">
+    <h3>Workbook · Exercise 11.1</h3>
+    <p style="margin:0">Shapes and nets. Read the worked example first, then work through your level.</p>
+    <div class="lv">
+      <div><b style="background:#1F9D74">Focus</b><span>Questions 1–3 · pages 120–121</span></div>
+      <div><b style="background:#4338CA">Practice</b><span>Questions 4–7 · pages 121–123</span></div>
+      <div><b style="background:#FF6B5B">Challenge</b><span>Questions 8–10 · pages 124–126</span></div>
+    </div>
+    <p style="margin:14px 0 0;font-size:15px"><b>Remember:</b> sketch nets with a ruler, label each face, and check that no two faces land in the same place.</p>
+  </div>
+  <div>
+    <p class="lbl" style="font-size:15px">Look what I can do!</p>
+    <div class="chk" id="chk">
+      <button><i>✓</i>I can identify, describe and sketch compound 3D shapes.</button>
+      <button><i>✓</i>I can identify and sketch different nets for cubes, cuboids, prisms and pyramids.</button>
+      <button><i>✓</i>I can understand the relationship between area of 2D shapes and surface area of 3D shapes.</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<nav id="nav"><button class="arr" id="prev" aria-label="Previous">‹</button><div id="dots"></div><button class="arr" id="next" aria-label="Next">›</button></nav>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const PI=Math.PI, NAVY=0x1E1B4B;
+const COL={ind:0x6B67E0,ind2:0x8E8AF0,indL:0xC7C4F5,cor:0xFF7A6B,corL:0xFFB4A9,amb:0xF5B63A,mint:0x5CCBAE,mintL:0xA8E6D5};
+
+/* ---------- renderer + stations ---------- */
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+
+const LM=new THREE.LineBasicMaterial({color:NAVY});
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.02,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1},o));
+const edges=(g,ang)=>new THREE.LineSegments(new THREE.EdgesGeometry(g,ang||1),LM);
+function station(id,o={}){
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(o.fov||34,1,.1,200);
+  const d=o.dist||9;cam.position.set(0,d*.55,d);cam.lookAt(0,o.look||0.6,0);
+  scene.add(new THREE.HemisphereLight(0xffffff,0xb9b5ea,.78));
+  const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(4,9,6);scene.add(dl);
+  const dl2=new THREE.DirectionalLight(0xfff1ea,.4);dl2.position.set(-7,4,5);scene.add(dl2);
+  const spin=new THREE.Group();scene.add(spin);
+  // soft floor shadow
+  const cv=document.createElement('canvas');cv.width=cv.height=128;const cx=cv.getContext('2d');
+  const gr=cx.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(30,27,75,.22)');gr.addColorStop(1,'rgba(30,27,75,0)');cx.fillStyle=gr;cx.fillRect(0,0,128,128);
+  const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));
+  sh.rotation.x=-PI/2;sh.position.y=-.01;sh.scale.setScalar(o.shadow||6);spin.add(sh);
+  return {el:document.getElementById(id),scene,cam,spin,rx:o.rx||0,ry:o.ry||.6,auto:o.auto!==false,tick:null};
+}
+const ST={};
+let cur=null,drag=null,idle=0;
+function attach(s){cur=s;if(!s)return;s.el.appendChild(R.domElement);resize();}
+function resize(){if(!cur)return;const w=cur.el.clientWidth,h=cur.el.clientHeight;R.setSize(w,h,false);cur.cam.aspect=w/h;cur.cam.updateProjectionMatrix();}
+addEventListener('resize',resize);
+const cvs=R.domElement;
+cvs.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};cvs.setPointerCapture(e.pointerId);cvs.style.cursor='grabbing'});
+cvs.addEventListener('pointermove',e=>{if(!drag||!cur)return;cur.ry+=(e.clientX-drag.x)*.01;cur.rx=Math.max(-.5,Math.min(.9,cur.rx+(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY};idle=0});
+const up=()=>{drag=null;cvs.style.cursor='grab'};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;idle+=dt;
+  if(cur){if(cur.tick)cur.tick(dt);if(cur.auto&&!drag&&idle>2.5)cur.ry+=dt*.25;cur.spin.rotation.set(cur.rx,cur.ry,0);R.render(cur.scene,cur.cam);}
+  requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function disposeTree(o){o.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material&&c.material!==LM){[].concat(c.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})}
+
+/* ---------- fold engine ---------- */
+const rect=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+const cen=p=>p.reduce((a,q)=>[a[0]+q[0]/p.length,a[1]+q[1]/p.length],[0,0]);
+const near=(a,b)=>Math.abs(a[0]-b[0])<1e-6&&Math.abs(a[1]-b[1])<1e-6;
+function shared(P,Q){const s=Q.filter(q=>P.some(p=>near(p,q)));return s.slice(0,2)}
+function makeNet(faces){
+  const root=new THREE.Group(),conts=[],pivs=[];
+  faces.forEach((f,i)=>{
+    const g=new THREE.ShapeGeometry(new THREE.Shape(f.pts.map(p=>new THREE.Vector2(p[0],p[1]))));
+    const m=new THREE.Mesh(g,f.material||mat(f.col));f.mesh=m;
+    let c=root;
+    if(f.parent>=0){
+      const [a,b]=shared(faces[f.parent].pts,f.pts),k=cen(f.pts);
+      const cz=(b[0]-a[0])*(k[1]-a[1])-(b[1]-a[1])*(k[0]-a[0]);
+      const pv=new THREE.Group();pv.position.set(a[0],a[1],0);conts[f.parent].add(pv);
+      const inn=new THREE.Group();inn.position.set(-a[0],-a[1],0);pv.add(inn);
+      pv.userData={ax:new THREE.Vector3(b[0]-a[0],b[1]-a[1],0).normalize(),ang:f.angle*(cz>0?1:-1)};
+      pivs.push(pv);c=inn;
+    }
+    conts.push(c);c.add(m);if(f.backMaterial)c.add(new THREE.Mesh(g,f.backMaterial));if(!f.noEdge)c.add(edges(g));
+  });
+  root.rotation.x=-PI/2;
+  const holder=new THREE.Group();holder.add(root);
+  const v=new THREE.Vector3(),inv=new THREE.Matrix4();
+  function local(f,p){return v.set(p[0],p[1],0).applyMatrix4(f.mesh.matrixWorld).applyMatrix4(inv)}
+  function setT(t){
+    pivs.forEach(p=>p.setRotationFromAxisAngle(p.userData.ax,p.userData.ang*t));
+    root.updateMatrixWorld(true);inv.copy(root.matrixWorld).invert();
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9;
+    faces.forEach(f=>f.pts.forEach(p=>{const q=local(f,p);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y);z0=Math.min(z0,q.z)}));
+    // root-local (x,y,z) -> holder (x, z, -y)
+    root.position.set(-(x0+x1)/2,-z0,(y0+y1)/2);
+  }
+  function centres(){root.updateMatrixWorld(true);inv.copy(root.matrixWorld).invert();return faces.map(f=>{const k=cen(f.pts);const q=local(f,k);return [q.x,q.y,q.z].map(n=>Math.round(n*100)/100).join(',')})}
+  setT(0);
+  return {holder,setT,faces,centres};
+}
+function cuboidNet(L,W,H,c){c=c||[COL.ind,COL.cor,COL.amb];return[
+  {pts:rect(0,0,L,W),col:c[0],parent:-1,k:'b'},
+  {pts:rect(0,-H,L,0),col:c[1],parent:0,angle:PI/2,k:'f'},
+  {pts:rect(0,W,L,W+H),col:c[1],parent:0,angle:PI/2,k:'k'},
+  {pts:rect(-H,0,0,W),col:c[2],parent:0,angle:PI/2,k:'l'},
+  {pts:rect(L,0,L+H,W),col:c[2],parent:0,angle:PI/2,k:'r'},
+  {pts:rect(0,W+H,L,2*W+H),col:c[0],parent:2,angle:PI/2,k:'t'}]}
+function ngonOnEdge(n,x0,x1,y,dir){
+  const a=x1-x0,R=a/(2*Math.sin(PI/n)),ap=a/(2*Math.tan(PI/n));
+  const cx=(x0+x1)/2,cy=y+dir*ap,t0=Math.atan2(y-cy,x0-cx),out=[];
+  for(let j=0;j<n;j++){const t=t0+dir*-1*j*2*PI/n;out.push([cx+R*Math.cos(t),cy+R*Math.sin(t)])}
+  // ensure second vertex is the edge partner
+  return out.map(p=>[+p[0].toFixed(9),+p[1].toFixed(9)]);
+}
+function prismNet(n,a,h,cSide,cEnd,smooth){
+  const f=[],k=Math.floor((n-1)/2);
+  for(let i=0;i<n;i++){const pr=i===k?-1:(i<k?i+1:i-1);f.push({pts:rect(i*a,0,(i+1)*a,h),col:Array.isArray(cSide)?cSide[i%cSide.length]:cSide,parent:pr,angle:2*PI/n,noEdge:smooth})}
+  // reorder so parents come first: build order from k outward
+  const order=[k];for(let d=1;d<n;d++){if(k-d>=0)order.push(k-d);if(k+d<n)order.push(k+d)}
+  const idx={};order.forEach((o,j)=>idx[o]=j);
+  const g=order.map(o=>{const q=f[o];return Object.assign({},q,{parent:q.parent<0?-1:idx[q.parent]})});
+  g.push({pts:ngonOnEdge(n,k*a,(k+1)*a,0,-1),col:cEnd,parent:0,angle:PI/2});
+  g.push({pts:ngonOnEdge(n,k*a,(k+1)*a,h,1),col:cEnd,parent:0,angle:PI/2});
+  return g;
+}
+const T3=Math.sqrt(3)/2;
+function pyrNet(s,cB,cS){const a=PI-Math.atan(Math.SQRT2);return[
+  {pts:rect(0,0,s,s),col:cB,parent:-1},
+  {pts:[[0,0],[s,0],[s/2,-s*T3]],col:cS[0],parent:0,angle:a},
+  {pts:[[s,0],[s,s],[s+s*T3,s/2]],col:cS[1],parent:0,angle:a},
+  {pts:[[s,s],[0,s],[s/2,s+s*T3]],col:cS[0],parent:0,angle:a},
+  {pts:[[0,s],[0,0],[-s*T3,s/2]],col:cS[1],parent:0,angle:a}]}
+function tetNet(s,c){const a=PI-Math.acos(1/3),A=[0,0],B=[s,0],C=[s/2,s*T3];
+  const out=(p,q,o)=>[(p[0]+q[0])-o[0],(p[1]+q[1])-o[1]];
+  return[{pts:[A,B,C],col:c[0],parent:-1},{pts:[A,B,out(A,B,C)],col:c[1],parent:0,angle:a},{pts:[B,C,out(B,C,A)],col:c[2],parent:0,angle:a},{pts:[C,A,out(C,A,B)],col:c[1],parent:0,angle:a}]}
+const SHAPES={
+  'cube':{net:()=>cuboidNet(1.6,1.6,1.6,[COL.ind,COL.cor,COL.amb]),fev:[6,12,8],d:'6 identical squares'},
+  'cuboid':{net:()=>cuboidNet(2.4,1.4,1,[COL.ind,COL.cor,COL.amb]),fev:[6,12,8],d:'6 rectangles, in 3 matching pairs'},
+  'triangular prism':{net:()=>prismNet(3,1.4,2.2,[COL.ind,COL.ind2],COL.cor),fev:[5,9,6],d:'2 triangles + 3 rectangles'},
+  'pentagonal prism':{net:()=>prismNet(5,1,2,[COL.ind,COL.ind2],COL.cor),fev:[7,15,10],d:'2 pentagons + 5 rectangles'},
+  'hexagonal prism':{net:()=>prismNet(6,.85,2,[COL.ind,COL.ind2],COL.cor),fev:[8,18,12],d:'2 hexagons + 6 rectangles'},
+  'square-based pyramid':{net:()=>pyrNet(1.8,COL.amb,[COL.cor,COL.corL]),fev:[5,8,5],d:'1 square + 4 triangles'},
+  'triangular-based pyramid':{net:()=>tetNet(2.2,[COL.mint,COL.ind,COL.ind2]),fev:[4,6,4],d:'4 triangles'},
+  'cylinder':{net:()=>prismNet(40,2*PI*.75/40,2,COL.ind2,COL.cor,true),fev:[3,2,0],d:'2 circles + 1 curved face (a rectangle when flat)',cyl:true}
+};
+
+/* ---------- 0 title ---------- */
+{const s=ST[0]=station('st0',{dist:10,look:1});
+  const n=makeNet(SHAPES['hexagonal prism'].net());n.holder.position.x=0;s.spin.add(n.holder);
+  let t=0;s.tick=dt=>{t+=dt;n.setT(ease((Math.sin(t*.7)+1)/2))};
+  $$('#obj button').forEach(b=>b.onclick=()=>b.classList.toggle('done'));
+}
+
+/* ---------- 1 shape lab ---------- */
+{const s=ST[1]=station('st1',{dist:10,look:.8});
+  let net=null,t=1,target=null,name='cube';
+  const sl=$('#fold1');
+  function load(nm){name=nm;if(net){s.spin.remove(net.holder);disposeTree(net.holder)}net=makeNet(SHAPES[nm].net());s.spin.add(net.holder);net.setT(t);
+    $$('#shapeChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.n===nm));
+    const S=SHAPES[nm],lab=['Faces','Edges','Vertices'];
+    $('#fev').innerHTML=S.fev.map((v,i)=>`<button class="card" style="text-align:center;padding:10px 4px;box-shadow:0 4px 0 var(--line);background:var(--bg)" data-v="${v}"><div class="big" style="font-size:32px;color:var(--ind)">?</div><div style="font:600 13px Poppins">${lab[i]}</div></button>`).join('');
+    $$('#fev button').forEach(b=>b.onclick=()=>{b.firstChild.textContent=b.dataset.v;b.firstChild.style.color='var(--cor)'});
+    $('#faceDesc').textContent='';
+    const fd=document.createElement('button');fd.className='chip';fd.textContent='What shapes are the faces?';fd.onclick=()=>{$('#faceDesc').textContent=S.d+(S.cyl?'. A cylinder has 2 curved edges and no vertices.':'.')};$('#faceDesc').append(fd);
+  }
+  $('#shapeChips').innerHTML=Object.keys(SHAPES).map(k=>`<button class="chip" data-n="${k}">${k}</button>`).join('');
+  $$('#shapeChips .chip').forEach(c=>c.onclick=()=>load(c.dataset.n));
+  sl.oninput=()=>{target=null;t=sl.value/100;net.setT(ease(t))};
+  $('#play1').onclick=()=>{target=t>.5?0:1};
+  s.tick=dt=>{if(target!==null){const d=Math.sign(target-t)*dt*.55;t=Math.abs(target-t)<Math.abs(d)?target:t+d;if(t===target)target=null;sl.value=t*100;net.setT(ease(t))}};
+  load('cube');
+}
+
+/* ---------- iso SVG helper ---------- */
+const CO=Math.cos(PI/6);
+function iso(ox,oy,sc){const P=(x,y,z)=>[ox+(x-y)*CO*sc,oy+(x+y)*.5*sc-z*sc];
+  const f=n=>n.toFixed(1);
+  const poly=(pts,c)=>`<polygon points="${pts.map(q=>P(...q).map(f).join(',')).join(' ')}" fill="${c}" stroke="#1E1B4B" stroke-width="1.6" stroke-linejoin="round"/>`;
+  return{
+    box(x,y,z,dx,dy,dz,c){const X=x+dx,Y=y+dy,Z=z+dz;return poly([[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]],c[0])+poly([[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]],c[1])+poly([[X,y,z],[X,Y,z],[X,Y,Z],[X,y,Z]],c[2])},
+    roof(x,y,z,dx,dy,h,c){const X=x+dx,Y=y+dy,m=y+dy/2;return poly([[x,y,z],[X,y,z],[X,m,z+h],[x,m,z+h]],c[0])+poly([[x,Y,z],[X,Y,z],[X,m,z+h],[x,m,z+h]],c[1])+poly([[X,y,z],[X,Y,z],[X,m,z+h]],c[2])},
+    pyr(x,y,z,d,h,c){const X=x+d,Y=y+d,a=[x+d/2,y+d/2,z+h];return poly([[x,Y,z],[X,Y,z],a],c[1])+poly([[X,y,z],[X,Y,z],a],c[2])},
+    cyl(cx,cy,z,r,h,c,cone){const rx=1.2247*r*sc,ry=.7071*r*sc,[bx,by]=P(cx,cy,z),[tx,ty]=P(cx,cy,z+h);
+      let o=`<path d="M${f(bx-rx)},${f(by)} A${f(rx)},${f(ry)} 0 0 0 ${f(bx+rx)},${f(by)} L${f(tx+rx)},${f(ty)} L${f(tx-rx)},${f(ty)} Z" fill="${c[1]}" stroke="#1E1B4B" stroke-width="1.6" stroke-linejoin="round"/>`;
+      o+=`<ellipse cx="${f(tx)}" cy="${f(ty)}" rx="${f(rx)}" ry="${f(ry)}" fill="${c[0]}" stroke="#1E1B4B" stroke-width="1.6"/>`;
+      if(cone){const[ax,ay]=P(cx,cy,z+h+cone);o+=`<path d="M${f(tx-rx)},${f(ty)} A${f(rx)},${f(ry)} 0 0 0 ${f(tx+rx)},${f(ty)} L${f(ax)},${f(ay)} Z" fill="${c[2]}" stroke="#1E1B4B" stroke-width="1.6" stroke-linejoin="round"/>`}
+      return o}}}
+const IN=['#C7C4F5','#8B86E8','#5B54D6'],CR=['#FFD0C8','#FF9A8B','#F2685A'],AM=['#FDE9B5','#F9C74F','#E9A21B'],MT=['#CDEFE6','#7FD3BE','#3FAE93'];
+
+/* ---------- 2 sort ---------- */
+{const items=[
+  ['cube',0,()=>iso(80,60,46).box(0,0,0,1,1,1,IN)],
+  ['house',1,()=>{const i=iso(72,72,30);return i.box(0,0,0,2,1.4,1.1,MT)+i.roof(0,0,1.1,2,1.4,.8,CR)}],
+  ['cylinder',0,()=>iso(80,104,40).cyl(0,0,0,.8,1.6,AM)],
+  ['step',1,()=>{const i=iso(66,75,32);return i.box(0,0,0,2,1,.8,IN)+i.box(0,0,.8,.8,1,.9,CR)}],
+  ['cone',0,()=>iso(80,104,38).cyl(0,0,0,.8,0,CR,1.9)],
+  ['pencil',1,()=>iso(80,112,34).cyl(0,0,0,.5,1.6,IN,.9).replace(/#5B54D6/g,'#F2685A')],
+  ['pyramid',0,()=>iso(80,62,40).pyr(0,0,0,1.4,1.4,AM)],
+  ['tower',1,()=>{const i=iso(80,70,34);return i.box(0,0,0,1.2,1.2,1.2,MT)+i.pyr(0,0,1.2,1.2,1,IN)}],
+  ['prism',0,()=>iso(70,62,34).roof(0,0,0,2,1.3,1.1,IN)],
+  ['stack',1,()=>{const i=iso(80,100,34);return i.cyl(0,0,0,1,.6,AM)+i.cyl(0,0,.6,.5,1.2,CR)}]];
+  let done;
+  function build(){done=0;$('#sortScore').textContent='0 / 10';
+    const sh=items.map((x,i)=>[x,Math.random()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+    $('#sortGrid').innerHTML=sh.map((x,i)=>`<div class="sc" data-a="${x[1]}"><svg viewBox="0 0 160 135">${x[2]()}</svg><div class="row"><button data-v="0">Simple</button><button data-v="1">Compound</button></div></div>`).join('');
+    $$('#sortGrid .sc').forEach(c=>c.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      if(b.dataset.v===c.dataset.a){c.classList.add('ok');c.querySelector('.row').outerHTML=`<div class="res">✓ ${c.dataset.a==='1'?'Compound':'Simple'}</div>`;done++;$('#sortScore').textContent=done+' / 10'}
+      else{c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}}));}
+  $('#sortReset').onclick=build;build();
+}
+
+/* ---------- 3 split ---------- */
+{const s=ST[3]=station('st3',{dist:10,look:1.1});
+  const M=c=>mat(c,{side:THREE.FrontSide});
+  const add=(g,c)=>{const m=new THREE.Mesh(g,M(c));m.add(edges(g,25));return m};
+  function triPrism(len,b,h){const sh=new THREE.Shape([new THREE.Vector2(-b/2,0),new THREE.Vector2(b/2,0),new THREE.Vector2(0,h)]);const g=new THREE.ExtrudeGeometry(sh,{depth:len,bevelEnabled:false});g.translate(0,0,-len/2);g.rotateY(PI/2);return g}
+  const MODELS=[
+    {ans:{'cuboid':1,'triangular prism':1},say:'a cuboid and a triangular prism',parts:[[new THREE.BoxGeometry(2.4,1.3,1.6),COL.mint,[0,.65,0],[0,0,0]],[triPrism(2.4,1.6,.9),COL.cor,[0,1.3,0],[0,1.1,0]]]},
+    {ans:{'cylinder':1,'cone':1},say:'a cylinder and a cone',parts:[[new THREE.CylinderGeometry(.55,.55,2.2,48),COL.ind,[0,1.1,0],[0,0,0]],[new THREE.ConeGeometry(.55,1,48),COL.cor,[0,2.7,0],[0,1,0]]]},
+    {ans:{'cuboid':2},say:'two cuboids (or a cube and a cuboid)',parts:[[new THREE.BoxGeometry(2.6,1,1.2),COL.ind,[0,.5,0],[0,0,0]],[new THREE.BoxGeometry(1,1.2,1.2),COL.amb,[-.8,1.6,0],[-.6,1,0]]]},
+    {ans:{'cuboid':1,'square-based pyramid':1},say:'a cuboid and a square-based pyramid',parts:[[new THREE.BoxGeometry(1.4,1.8,1.4),COL.mint,[0,.9,0],[0,0,0]],[(()=>{const g=new THREE.ConeGeometry(.99,1.1,4);g.rotateY(PI/4);return g})(),COL.ind,[0,2.35,0],[0,1.1,0]]]},
+    {ans:{'cylinder':1,'cone':2},say:'a cylinder and two cones',parts:[[(()=>{const g=new THREE.CylinderGeometry(.7,.7,1.6,48);g.rotateZ(PI/2);return g})(),COL.ind2,[0,.9,0],[0,0,0]],[(()=>{const g=new THREE.ConeGeometry(.7,.9,48);g.rotateZ(-PI/2);return g})(),COL.cor,[1.25,.9,0],[1,0,0]],[(()=>{const g=new THREE.ConeGeometry(.7,.9,48);g.rotateZ(PI/2);return g})(),COL.cor,[-1.25,.9,0],[-1,0,0]]]},
+    {ans:{'cylinder':2},say:'two different cylinders',parts:[[new THREE.CylinderGeometry(1.2,1.2,.7,56),COL.amb,[0,.35,0],[0,0,0]],[new THREE.CylinderGeometry(.55,.55,1.5,48),COL.cor,[0,1.45,0],[0,1,0]]]}];
+  const KINDS=['cube','cuboid','cylinder','cone','sphere','triangular prism','square-based pyramid','triangular-based pyramid'];
+  let idx=0,grp=null,sp=0,spT=0,pick={};
+  function load(i){idx=i;if(grp){s.spin.remove(grp);disposeTree(grp)}grp=new THREE.Group();
+    MODELS[i].parts.forEach(p=>{const m=add(p[0].clone(),p[1]);m.userData={b:p[2],o:p[3]};m.position.set(...p[2]);grp.add(m)});
+    s.spin.add(grp);sp=0;spT=0;pick={};chips();$('#splitFb').className='fb';$('#splitN').textContent=`Shape ${i+1} of ${MODELS.length}`;$('#splitBtn').textContent='Split apart';}
+  function chips(){$('#partChips').innerHTML=KINDS.map(k=>`<button class="chip ${pick[k]?'on':''}" data-k="${k}">${k}${pick[k]>1?`<span class="n">×${pick[k]}</span>`:''}</button>`).join('');
+    $$('#partChips .chip').forEach(c=>c.onclick=()=>{const k=c.dataset.k;pick[k]=((pick[k]||0)+1)%3;if(!pick[k])delete pick[k];chips()})}
+  $('#splitBtn').onclick=()=>{spT=spT?0:1;$('#splitBtn').textContent=spT?'Put together':'Split apart'};
+  $('#splitClear').onclick=()=>{pick={};chips()};
+  $('#splitNext').onclick=()=>load((idx+1)%MODELS.length);
+  $('#splitCheck').onclick=()=>{const a=MODELS[idx].ans,ks=new Set([...Object.keys(a),...Object.keys(pick)]);const ok=[...ks].every(k=>(a[k]||0)===(pick[k]||0));const fb=$('#splitFb');
+    if(ok){fb.className='fb ok';fb.innerHTML=`Yes! This compound shape is made from <b>${MODELS[idx].say}</b>.`;spT=1;$('#splitBtn').textContent='Put together'}
+    else{fb.className='fb no';fb.textContent=Object.keys(pick).length?'Not quite. Split it apart and look at each part. How many parts are there?':'Choose the shapes first.'}};
+  s.tick=dt=>{sp+=(spT-sp)*Math.min(1,dt*6);if(grp)grp.children.forEach(m=>{const{b,o}=m.userData;m.position.set(b[0]+o[0]*sp,b[1]+o[1]*sp,b[2]+o[2]*sp)})};
+  load(0);
+}
+
+/* ---------- 4 net detective ---------- */
+{const s=ST[4]=station('st4',{dist:11,look:.5,auto:false,rx:.15,ry:0});
+  const C=5,Rw=4;let cells=new Set(),net=null,t=0,target=null,checked=true;const found=new Map();
+  $('#ngrid').innerHTML=Array.from({length:C*Rw},(_,i)=>`<button data-c="${i%C},${Math.floor(i/C)}" aria-label="square"></button>`).join('');
+  const list=()=>[...cells].map(k=>k.split(',').map(Number));
+  function canon(cs){let best=null;for(const[a,b,sw]of[[1,1,0],[-1,1,0],[1,-1,0],[-1,-1,0],[1,1,1],[-1,1,1],[1,-1,1],[-1,-1,1]]){
+      let p=cs.map(([x,y])=>sw?[a*y,b*x]:[a*x,b*y]);const mx=Math.min(...p.map(q=>q[0])),my=Math.min(...p.map(q=>q[1]));
+      const k=p.map(q=>[q[0]-mx,q[1]-my]).sort((u,v)=>u[0]-v[0]||u[1]-v[1]).map(q=>q.join(':')).join('|');if(!best||k<best)best=k}return best}
+  function draw(){$$('#ngrid button').forEach(b=>b.classList.toggle('on',cells.has(b.dataset.c)));$('#netCount').textContent=cells.size+' square'+(cells.size===1?'':'s');build()}
+  function build(){if(net){s.spin.remove(net.holder);disposeTree(net.holder);net=null}
+    const cs=list();if(!cs.length)return;
+    const key=k=>k.join(','),seen=new Map(),faces=[],q=[cs.sort((a,b)=>a[1]-b[1]||a[0]-b[0])[0]];seen.set(key(q[0]),0);
+    faces.push({pts:rect(q[0][0],-q[0][1]-1,q[0][0]+1,-q[0][1]),col:COL.ind,parent:-1,c:q[0]});
+    while(q.length){const c=q.shift(),pi=seen.get(key(c));for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=[c[0]+dx,c[1]+dy];if(cells.has(key(n))&&!seen.has(key(n))){seen.set(key(n),faces.length);faces.push({pts:rect(n[0],-n[1]-1,n[0]+1,-n[1]),col:faces.length%2?COL.cor:COL.ind,parent:pi,angle:PI/2,c:n});q.push(n)}}}
+    s.connected=faces.length===cs.length;
+    net=makeNet(faces.map(f=>Object.assign(f,{pts:f.pts.map(p=>[p[0]*1.7,p[1]*1.7])})));s.spin.add(net.holder);t=0;net.setT(0);}
+  function verdict(){const fb=$('#netFb'),n=cells.size;
+    const ce=net.centres(),dup=new Set(ce.filter((c,i)=>ce.indexOf(c)!==i));
+    net.faces.forEach((f,i)=>{if(dup.has(ce[i]))f.mesh.material.color.setHex(COL.bad||0xE04848)});
+    if(dup.size){fb.className='fb no';fb.textContent='This will not make a cube: two faces land in the same place (shown in red), so a face is missing.';return}
+    if(n===5){fb.className='fb ok';fb.textContent='An open cube! 5 faces, with one side left open like a box with no lid.';return}
+    fb.className='fb ok';const k=canon(list());if(!found.has(k)){found.set(k,list());fb.textContent='A closed cube! That is a new net. Can you find a different one?';showFound()}else fb.textContent='A closed cube! You have already found this net (it may be turned or flipped).';}
+  function showFound(){$('#foundN').textContent=found.size;$('#found').innerHTML=[...found.values()].map(cs=>{const mx=Math.min(...cs.map(c=>c[0])),my=Math.min(...cs.map(c=>c[1]));return`<svg viewBox="-.3 -.3 4.6 4.6">${cs.map(c=>`<rect x="${c[0]-mx}" y="${c[1]-my}" width="1" height="1" fill="#8B86E8" stroke="#1E1B4B" stroke-width=".08"/>`).join('')}</svg>`}).join('')}
+  $$('#ngrid button').forEach(b=>b.onclick=()=>{const k=b.dataset.c;if(cells.has(k))cells.delete(k);else if(cells.size<6)cells.add(k);$('#netFb').className='fb';draw()});
+  $('#netClear').onclick=()=>{cells.clear();$('#netFb').className='fb';draw()};
+  $('#netFold').onclick=()=>{const fb=$('#netFb'),n=cells.size;
+    if(n<5){fb.className='fb info';fb.textContent='Use 6 squares for a closed cube or 5 for an open cube.';return}
+    if(!s.connected){fb.className='fb no';fb.textContent='Every square must join another square along a whole edge.';return}
+    fb.className='fb';if(t>.5){target=0;return}target=1;checked=false};
+  const P=[['A',[[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]]],['B',[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]],['C',[[0,0],[0,1],[1,1],[2,1],[3,1],[3,2]]],['D',[[1,0],[0,1],[1,1],[2,1],[1,2]]],['E',[[0,0],[1,0],[2,0],[3,0],[4,0],[2,1]]],['F',[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]]],['G',[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1]]]];
+  $('#presets').innerHTML=P.map(p=>`<button class="chip" data-p="${p[0]}">Net ${p[0]}</button>`).join('');
+  $$('#presets .chip').forEach(b=>b.onclick=()=>{cells=new Set(P.find(p=>p[0]===b.dataset.p)[1].map(c=>c.join(',')));$('#netFb').className='fb';draw()});
+  s.tick=dt=>{if(net&&target!==null){const d=Math.sign(target-t)*dt*.6;t=Math.abs(target-t)<=Math.abs(d)?target:t+d;net.setT(ease(t));if(t===target){target=null;if(t===1&&!checked){checked=true;verdict()}}}};
+  draw();
+}
+
+/* ---------- 5 match ---------- */
+{const s=ST[5]=station('st5',{dist:10,look:.8});
+  const L=[['triangular prism'],['pentagonal prism'],['hexagonal prism'],['octagonal prism'],['square-based pyramid'],['triangular-based pyramid']];
+  const NETS={'octagonal prism':()=>prismNet(8,.62,2,[COL.mint,COL.mintL],COL.amb)};
+  const getNet=n=>(NETS[n]||SHAPES[n].net)();
+  function netSVG(faces){const P=faces.flatMap(f=>f.pts),x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),y1=Math.max(...P.map(p=>p[1]));
+    const sc=Math.min(150/(x1-x0),90/(y1-y0)),ox=80-(x0+x1)/2*sc,oy=48+(y0+y1)/2*sc;
+    return`<svg viewBox="0 0 160 96">${faces.map(f=>`<polygon points="${f.pts.map(p=>(ox+p[0]*sc).toFixed(1)+','+(oy-p[1]*sc).toFixed(1)).join(' ')}" fill="#${f.col.toString(16).padStart(6,'0')}" stroke="#1E1B4B" stroke-width="1.4" stroke-linejoin="round"/>`).join('')}</svg>`}
+  const order=L.map(x=>[x[0],Math.random()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  $('#nets').innerHTML=order.map(n=>`<button class="nc" data-n="${n}">${netSVG(getNet(n))}<small></small></button>`).join('');
+  $('#names').innerHTML=L.map(x=>`<button class="chip" data-n="${x[0]}">${x[0]}</button>`).join('');
+  let sel=null,net=null,t=0,go=false,okN=0;
+  function show(n){if(net){s.spin.remove(net.holder);disposeTree(net.holder)}net=makeNet(getNet(n));s.spin.add(net.holder);t=0;go=true}
+  $$('#nets .nc').forEach(b=>b.onclick=()=>{if(b.classList.contains('ok')){show(b.dataset.n);return}$$('#nets .nc').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b});
+  $$('#names .chip').forEach(c=>c.onclick=()=>{const fb=$('#matchFb');if(!sel){fb.className='fb info';fb.textContent='Tap a net first.';return}
+    if(sel.dataset.n===c.dataset.n){sel.classList.remove('sel');sel.classList.add('ok');sel.querySelector('small').textContent='✓ '+c.dataset.n;show(c.dataset.n);okN++;fb.className='fb ok';fb.textContent=okN===L.length?'All 6 matched! Tap any net to watch it fold again.':'Correct! Watch it fold.';sel=null}
+    else{fb.className='fb no';fb.textContent='Not that one. Count the sides of the end faces, or count the triangles.';sel.classList.remove('shake');void sel.offsetWidth;sel.classList.add('shake')}});
+  s.tick=dt=>{if(net&&go){t=Math.min(1,t+dt*.45);net.setT(ease(t));if(t>=1)go=false}};
+}
+
+/* ---------- 6 fill ---------- */
+{const s=ST[6]=station('st6',{dist:12,look:.8,shadow:8});
+  const PZ=[[[2,1],[1,1]],[[2,2,1],[2,1,1]],[[3,3,2],[3,2,1],[2,1,1]],[[3,2,1,1],[3,2,2,1]],[[1,2,3,3],[1,1,2,3],[0,1,1,2]]];
+  let pz=0,val=0,grp=null,ghosts=[],gT=0,gS=0;
+  const bg=new THREE.BoxGeometry(.98,.98,.98),gm=new THREE.MeshStandardMaterial({color:COL.amb,transparent:true,opacity:.5,depthWrite:false});
+  function info(){const h=PZ[pz],r=h.length,c=h[0].length,m=Math.max(...h.flat()),n=h.flat().reduce((a,b)=>a+b,0);return{r,c,m,n,box:r*c*m,add:r*c*m-n}}
+  function load(i){pz=i;val=0;$('#fVal').textContent=0;$('#fillFb').className='fb';if(grp){s.spin.remove(grp);grp.traverse(o=>{if(o.isLineSegments)o.geometry.dispose()})}
+    grp=new THREE.Group();ghosts=[];gT=0;gS=0;const h=PZ[i],I=info();
+    const cols=[COL.ind,COL.ind2];
+    for(let z=0;z<I.r;z++)for(let x=0;x<I.c;x++)for(let y=0;y<I.m;y++){const p=[x-(I.c-1)/2,y+.5,z-(I.r-1)/2];
+      if(y<h[z][x]){const m=new THREE.Mesh(bg,mat(cols[(x+y+z)%2],{side:THREE.FrontSide}));m.position.set(...p);m.add(edges(bg));grp.add(m)}
+      else{const m=new THREE.Mesh(bg,gm);m.position.set(...p);const e=edges(bg);e.material=new THREE.LineBasicMaterial({color:0xC98A00,transparent:true,opacity:.8});m.add(e);m.scale.setScalar(.001);grp.add(m);ghosts.push(m)}}
+    s.spin.add(grp);$$('#puzChips .chip').forEach((c,j)=>c.classList.toggle('on',j===i))}
+  $('#puzChips').innerHTML=PZ.map((_,i)=>`<button class="chip">${i+1}</button>`).join('');
+  $$('#puzChips .chip').forEach((c,i)=>c.onclick=()=>load(i));
+  $('#fMinus').onclick=()=>{val=Math.max(0,val-1);$('#fVal').textContent=val};
+  $('#fPlus').onclick=()=>{val=Math.min(60,val+1);$('#fVal').textContent=val};
+  const work=I=>`The cuboid is ${I.c} × ${I.r} × ${I.m} = ${I.box} cubes. There are ${I.n} cubes now. ${I.box} − ${I.n} = <b>${I.add}</b>.`;
+  $('#fCheck').onclick=()=>{const I=info(),fb=$('#fillFb');if(val===I.add){fb.className='fb ok';fb.innerHTML='Correct! '+work(I);gT=1}else{fb.className='fb no';fb.textContent=val<I.add?'Too few. Spin it: are there gaps at the back?':'Too many. What is the smallest cuboid that fits around it?'}};
+  $('#fShow').onclick=()=>{const I=info();gT=1;const fb=$('#fillFb');fb.className='fb info';fb.innerHTML='The yellow cubes fill the gaps. '+work(I)};
+  s.tick=dt=>{gS+=(gT-gS)*Math.min(1,dt*4);ghosts.forEach((g,i)=>g.scale.setScalar(Math.max(.001,Math.min(1,gS*ghosts.length*.6-i*.6+.4))||.001))};
+  load(0);
+}
+
+/* ---------- 7 surface area ---------- */
+{const s=ST[7]=station('st7',{dist:13,look:.5,shadow:9});
+  const D={L:3,W:2,H:1};let net=null,t=0;
+  const FC={b:'#A9A5F2',t:'#A9A5F2',f:'#FF9F92',k:'#FF9F92',l:'#7FD8C0',r:'#7FD8C0'};
+  function tex(w,h,col,mir){const u=64,cv=document.createElement('canvas');cv.width=w*u;cv.height=h*u;const x=cv.getContext('2d');x.fillStyle=col;x.fillRect(0,0,cv.width,cv.height);
+    x.strokeStyle='rgba(30,27,75,.28)';x.lineWidth=2;for(let i=1;i<w;i++){x.beginPath();x.moveTo(i*u,0);x.lineTo(i*u,cv.height);x.stroke()}for(let j=1;j<h;j++){x.beginPath();x.moveTo(0,j*u);x.lineTo(cv.width,j*u);x.stroke()}
+    x.fillStyle='#1E1B4B';x.font='700 '+Math.min(40,u*Math.min(w,h)*.7)+'px Poppins, sans-serif';x.textAlign='center';x.textBaseline='middle';if(mir){x.translate(cv.width,0);x.scale(-1,1)}x.fillText(w*h,cv.width/2,cv.height/2);if(w*h===6||w*h===9){const m=x.measureText(String(w*h)).width;x.fillRect(cv.width/2-m/2,cv.height/2+18,m,4)}
+    const T=new THREE.CanvasTexture(cv);T.anisotropy=4;return T}
+  function build(){if(net){s.spin.remove(net.holder);disposeTree(net.holder)}
+    const f=cuboidNet(D.L,D.W,D.H);f.forEach(fc=>{const xs=fc.pts.map(p=>p[0]),ys=fc.pts.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0;
+      const mk=mir=>{const T=tex(Math.round(w),Math.round(h),FC[fc.k],mir);T.repeat.set(1/w,1/h);T.offset.set(-x0/w,-y0/h);return T};fc.material=mat(0xffffff,{map:mk(0),side:THREE.FrontSide});fc.backMaterial=mat(0xffffff,{map:mk(1),side:THREE.BackSide})});
+    net=makeNet(f);const sc=Math.min(1,5.6/(2*D.W+2*D.H),6/(D.L+2*D.H));net.holder.scale.setScalar(sc);s.spin.add(net.holder);net.setT(ease(t));
+    $('#saFb').className='fb';$('#saIn').value=''}
+  $('#dims').innerHTML=['L','W','H'].map(k=>`<div class="row" style="justify-content:space-between"><span style="font:600 15px Poppins">${{L:'Length',W:'Width',H:'Height'}[k]}</span><div class="row"><button class="btn g" data-k="${k}" data-d="-1" style="width:48px">−</button><span class="big" id="d${k}" style="font-size:28px;min-width:30px;text-align:center">${D[k]}</span><button class="btn g" data-k="${k}" data-d="1" style="width:48px">+</button></div></div>`).join('');
+  $$('#dims button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;D[k]=Math.max(1,Math.min(5,D[k]+ +b.dataset.d));$('#d'+k).textContent=D[k];build()});
+  $('#fold7').oninput=e=>{t=e.target.value/100;net.setT(ease(t))};
+  const tot=()=>2*(D.L*D.W+D.L*D.H+D.W*D.H);
+  const working=()=>{const a=D.L*D.W,b=D.L*D.H,c=D.W*D.H;return`Top and bottom: <b>${a} + ${a}</b><br>Front and back: <b>${b} + ${b}</b><br>Two ends: <b>${c} + ${c}</b><br>Surface area = <b>${tot()} square units</b>`};
+  $('#saCheck').onclick=()=>{const v=parseInt($('#saIn').value,10),fb=$('#saFb');if(isNaN(v)){fb.className='fb info';fb.textContent='Type your prediction first.';return}
+    if(v===tot()){fb.className='fb ok';fb.innerHTML='Spot on! '+working()}else{fb.className='fb no';fb.textContent='Not yet. Unfold it and add the number on every face. Did you count all 6?'}};
+  $('#saShow').onclick=()=>{const fb=$('#saFb');fb.className='fb info';fb.innerHTML=working()};
+  build();
+}
+
+/* ---------- 8 checklist ---------- */
+$$('#chk button').forEach(b=>b.onclick=()=>b.classList.toggle('done'));
+
+/* ---------- navigation ---------- */
+const scr=$$('.scr');let at=0;
+$('#dots').innerHTML=scr.map((_,i)=>`<button aria-label="Screen ${i+1}"></button>`).join('');
+function go(i){at=Math.max(0,Math.min(scr.length-1,i));scr.forEach((s,j)=>s.classList.toggle('on',j===at));$$('#dots button').forEach((d,j)=>d.classList.toggle('on',j===at));attach(ST[at]||null);idle=0;
+  try{history.replaceState(null,'','#s'+at)}catch(e){}}
+$$('#dots button').forEach((d,i)=>d.onclick=()=>go(i));
+$('#prev').onclick=()=>go(at-1);$('#next').onclick=()=>go(at+1);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(at+1);if(e.key==='ArrowLeft')go(at-1)});
+const h=parseInt((location.hash||'').replace('#s',''),10);go(isNaN(h)?0:h);
+}
+</script>
+</body></html>
