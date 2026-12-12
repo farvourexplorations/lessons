@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaan trial lesson: cells and baseline</title>
+<meta name="claude:search" content="A 50-minute online biology trial lesson for a middle school student: an adaptive baseline diagnostic across six biology strands plus science skills, then interactive lessons on characteristics of life, levels of organisation, cell theory, a clickable cell explorer, microscopy and scale, and surface-area-to-volume ratio. Ends with an exit check and an auto-generated level and learning pathway report. Green and coral classroom slide deck with dot navigation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--green:#1F7A4D;--gd:#123D28;--gl:#E1F3EA;--gm:#4FA974;--coral:#E0563F;--cl:#FCE9E5;--amber:#CE9526;--al:#FAF1DC;--mint:#2E9E76;--ml:#E3F5EC;--sky:#2B79C9;--sl:#E8F1FB;--purple:#6B4FA0;--pl:#EFE8FA;--ink:#20232B;--soft:#585E6C;--paper:#fff;--cream:#F7F5F1;--line:#E1DFEA;--sh:0 10px 30px rgba(18,61,40,.12)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--cream);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,button{font-family:Poppins,system-ui,sans-serif}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100vh;display:flex;flex-direction:column;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 22px;background:var(--paper);border-bottom:1px solid var(--line);flex-wrap:wrap;z-index:20}
+.crumb{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft);font-weight:600;flex-wrap:wrap}
+.crumb .tag{background:var(--green);color:#fff;font:700 12px Poppins;padding:5px 12px;border-radius:99px}
+.crumb b{color:var(--gd)}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#DCE6DF;border:0;padding:0;transition:.25s}
+.dot.on{background:var(--green);width:24px;border-radius:6px}
+.clock{display:flex;align-items:center;gap:8px}
+.clock span{font:800 15px Poppins;font-variant-numeric:tabular-nums;color:var(--gd);background:var(--gl);padding:5px 12px;border-radius:99px}
+.clock span.late{background:var(--cl);color:var(--coral)}
+.clock button{border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;min-height:34px}
+.stage{flex:1;position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .4s,transform .4s;overflow-y:auto}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.in{max-width:1180px;margin:0 auto;padding:34px 70px 90px}
+.nav{position:absolute;top:50%;transform:translateY(-50%);z-index:15;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--paper);box-shadow:var(--sh);font-size:22px;color:var(--gd)}
+.nav:hover{background:var(--green);color:#fff}
+#prev{left:12px}#next{right:12px}
+.eye{font:700 12px Poppins;letter-spacing:1.2px;text-transform:uppercase;color:var(--coral);margin-bottom:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eye .t{background:var(--al);color:#8C6212;letter-spacing:0;text-transform:none;padding:3px 10px;border-radius:99px}
+h1.st{font-size:32px;font-weight:800;color:var(--gd);margin:0 0 6px;line-height:1.12}
+.lede{font-size:17px;color:var(--soft);margin:0 0 20px;max-width:800px}
+p{margin:0 0 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:18px 20px}
+.btn{border:0;font-weight:600;font-size:14px;padding:10px 20px;border-radius:99px;background:var(--green);color:#fff;min-height:44px}
+.btn:hover{background:var(--gd)}
+.btn.g{background:transparent;border:1.5px solid var(--green);color:var(--green)}
+.btn.g:hover{background:var(--gl)}
+.btn.c{background:var(--coral)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.talk{display:flex;gap:12px;background:var(--sl);border:1.5px solid #C9DDF3;border-radius:14px;padding:12px 16px;margin:16px 0;font-size:14.5px}
+.talk b.l{display:block;font:700 11.5px Poppins;letter-spacing:1px;text-transform:uppercase;color:var(--sky)}
+.talk i{font-style:normal;flex:none;width:34px;height:34px;border-radius:10px;background:var(--sky);color:#fff;display:grid;place-items:center;font-weight:800}
+.nb{display:flex;gap:12px;background:var(--al);border:1.5px dashed var(--amber);border-radius:14px;padding:12px 16px;margin:16px 0;font-size:14.5px}
+.nb i{font-style:normal;font-size:20px}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font:700 12px Poppins;background:var(--gl);color:var(--gd)}
+.fb{display:none;margin-top:12px;padding:12px 16px;border-radius:14px;font-size:14.5px}
+.fb.ok{display:block;background:var(--ml);color:#155C42}
+.fb.no{display:block;background:var(--cl);color:#A8362A}
+.fb.inf{display:block;background:var(--al);color:#7A4A00}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px 16px;font-weight:700;font-size:14.5px;text-align:left;min-height:52px;transition:.15s}
+.opt:hover{border-color:var(--gm)}
+.opt.right{background:var(--ml);border-color:var(--mint);color:#155C42}
+.opt.wrong{background:var(--cl);border-color:var(--coral);color:#A8362A}
+.opt[disabled]{cursor:default}
+.opt .k{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gl);color:var(--gd);font-size:11px;margin-right:8px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media(max-width:760px){.in{padding:24px 18px 90px}.nav{top:auto;bottom:12px;transform:none}h1.st{font-size:26px}}
+</style>
+<div id="app">
+<div class="top">
+  <div class="crumb"><span class="tag">Farvour Explorations</span><span>Biology</span><span>/</span><b>Trial lesson · Cells + baseline</b></div>
+  <div class="dots" id="dots"></div>
+  <div class="clock"><span id="clk">00:00 / 50:00</span><button id="clkBtn">▶ Start clock</button><button id="clkReset" aria-label="Reset clock">↺</button></div>
+</div>
+<div class="stage">
+
+<!-- 0 COVER -->
+<section class="slide">
+<style>
+.cover{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:30px;align-items:center;padding:40px 70px;background:radial-gradient(ellipse at 80% 30%,rgba(255,255,255,.10),transparent 50%),linear-gradient(160deg,var(--green),var(--gd) 65%,#0B2418);color:#fff}
+.cover .u{font:700 13px Poppins;letter-spacing:2.5px;text-transform:uppercase;color:#CFEBDB}
+.cover h1{font:800 clamp(38px,5vw,58px)/1.05 Poppins;margin:12px 0}
+.cover h1 span{color:#FFB4A6}
+.cover .sub{font-size:17px;color:#E3F3EA;max-width:560px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 26px}
+.chips span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:7px 14px;border-radius:99px;font-size:13px;font-weight:600}
+.go{background:var(--coral);color:#fff;border:0;font:700 16px Poppins;padding:15px 32px;border-radius:99px;box-shadow:0 12px 26px rgba(224,86,63,.4)}
+.when{margin-top:18px;font-size:13.5px;color:#BFE0CE}
+.cover svg{width:100%;height:auto;max-height:440px}
+@media(max-width:860px){.cover{grid-template-columns:1fr;padding:30px 22px}}
+</style>
+<div class="cover">
+  <div>
+    <div class="u">Middle school biology · Trial lesson 1</div>
+    <h1>What are <span>you</span> made of?</h1>
+    <p class="sub">First, a quick check of what you already know across all of biology. Then we zoom in, from you, to your cells, to the molecules inside them.</p>
+    <div class="chips"><span>Baseline check</span><span>Is it alive?</span><span>Cell explorer</span><span>Microscope maths</span><span>Why cells are tiny</span></div>
+    <button class="go" id="goBtn">Start the lesson →</button>
+    <div class="when">Sat 12 Dec · 8:00 PM Pacific = Sun 13 Dec · 11:00 AM Bangkok · 50 minutes online</div>
+  </div>
+  <svg viewBox="0 0 400 400" aria-hidden="true">
+    <circle cx="200" cy="200" r="170" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.35)" stroke-width="6"/>
+    <circle cx="175" cy="185" r="62" fill="rgba(201,182,232,.85)" stroke="#fff" stroke-width="4"/>
+    <circle cx="185" cy="178" r="20" fill="#8E6CC8"/>
+    <g fill="#F4A261" stroke="#fff" stroke-width="3"><ellipse cx="300" cy="140" rx="36" ry="16" transform="rotate(30 300 140)"/><ellipse cx="110" cy="300" rx="34" ry="15" transform="rotate(-15 110 300)"/><ellipse cx="290" cy="290" rx="32" ry="15" transform="rotate(-40 290 290)"/></g>
+    <g fill="none" stroke="#FFD27A" stroke-width="6" stroke-linecap="round"><path d="M250,250 q25,-14 50,0"/><path d="M246,264 q29,-14 58,0"/><path d="M250,278 q25,-14 50,0"/></g>
+    <g fill="#fff">
+      <circle cx="90" cy="150" r="4"/><circle cx="120" cy="110" r="4"/><circle cx="250" cy="90" r="4"/><circle cx="330" cy="210" r="4"/><circle cx="200" cy="330" r="4"/><circle cx="160" cy="300" r="4"/><circle cx="260" cy="200" r="4"/><circle cx="90" cy="230" r="4"/>
+    </g>
+  </svg>
+</div>
+</section>
+
+<!-- 1 WELCOME -->
+<section class="slide"><div class="in">
+<style>
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.goal{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:10px;cursor:pointer}
+.goal i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gl);color:var(--gd);font:700 12px Poppins;font-style:normal;display:grid;place-items:center}
+.goal.done i{background:var(--green);color:#fff}
+.goal.done span{color:var(--soft);text-decoration:line-through}
+.ag{display:flex;gap:12px;align-items:center;margin-bottom:9px}
+.ag b{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 15px Poppins;line-height:1}
+.ag b small{display:block;font-size:9px;font-weight:600}
+.ag div{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px}
+.ag div strong{display:block;font-family:Poppins;font-size:14.5px}
+@media(max-width:860px){.wgrid{grid-template-columns:1fr}}
+</style>
+<div class="eye">Welcome <span class="t">⏱ 2 min</span></div>
+<h1 class="st">Hi Evaan! Here's how today works</h1>
+<p class="lede">Part one is a <b>baseline check</b>. It is not a test you pass or fail. It shows me what you already know so we never waste time. Part two is a real lesson on <b>cells</b>, the topic everything else in biology is built on.</p>
+<div class="wgrid">
+  <div>
+    <h3 style="margin:0 0 10px">Today I can…</h3>
+    <div id="goals"></div>
+  </div>
+  <div>
+    <h3 style="margin:0 0 10px">The plan · 50 minutes</h3>
+    <div id="agenda"></div>
+  </div>
+</div>
+<div class="talk"><i>?</i><div><b class="l">Quick chat</b>What's one thing you've learned in science this year that you actually found interesting? Is there anything about your body or living things you've always wondered about?</div></div>
+<div class="nb"><i>📓</i><div>Have a notebook or paper and a pencil ready. Today's title: <b>What are you made of?</b></div></div>
+</div></section>
+
+<!-- 2 DIAGNOSTIC -->
+<section class="slide"><div class="in">
+<style>
+.strands{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.strands span{font:700 12px Poppins;padding:6px 12px;border-radius:99px;background:#fff;border:1.5px solid var(--line);color:var(--soft)}
+.strands span.cur{border-color:var(--green);color:var(--gd);background:var(--gl)}
+.strands span.fin{background:var(--green);border-color:var(--green);color:#fff}
+.tiers{display:flex;gap:6px;margin:6px 0 2px}
+.tiers b{font:700 11px Poppins;padding:3px 10px;border-radius:99px;background:var(--cream);color:var(--soft)}
+.tiers b.cur{background:var(--coral);color:#fff}
+.dq{font:700 20px/1.35 Poppins;margin:10px 0 4px}
+.res{display:grid;gap:9px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 110px;gap:12px;align-items:center;font-size:14px}
+.bar .tr{height:16px;background:var(--cream);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar .fl{height:100%;border-radius:99px;transition:width .6s}
+.bar em{font:700 12px Poppins;font-style:normal}
+.rank{display:flex;gap:18px;align-items:center;background:var(--gd);color:#fff;border-radius:18px;padding:18px 22px;margin-bottom:16px;flex-wrap:wrap}
+.rank .n{font:800 46px/1 Poppins;color:#FFB4A6}
+.rank h3{margin:0;font-size:22px}
+.rank p{margin:2px 0 0;color:#CFEBDB;font-size:14.5px;max-width:640px}
+@media(max-width:600px){.bar{grid-template-columns:1fr;gap:4px}}
+</style>
+<div class="eye">Part 1 · Baseline check <span class="t">⏱ 12 min</span></div>
+<h1 class="st">What do you already know?</h1>
+<p class="lede">Seven areas of biology. Each starts with a question you'd see in middle school. Get it right and the next one is harder, up to high-school level. If you haven't met an idea yet, say so. That's useful information, not a mistake.</p>
+<div class="strands" id="dStr"></div>
+<div class="card" id="dBox"></div>
+<div class="talk"><i>✓</i><div><b class="l">Teacher tip</b>Read each question aloud. Evaan says his answer and how sure he is. Click it for him. Listen to his reasons: they tell you more than the score.</div></div>
+</div></section>
+
+<!-- 3 ALIVE -->
+<section class="slide"><div class="in">
+<style>
+.chars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.chars div{background:var(--gl);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;color:var(--gd)}
+.chars div b{display:block;font:800 18px Poppins;color:var(--green)}
+.agrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ac{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px}
+.ac h3{margin:0;font-size:15px}
+.ac .e{font-size:28px;line-height:1}
+.ac .bt{display:flex;flex-direction:column;gap:5px}
+.ac .bt button{border:1.5px solid var(--line);background:var(--cream);border-radius:10px;padding:6px;font-size:12.5px;font-weight:700;min-height:36px}
+.ac.ok{border-color:var(--mint);background:var(--ml)}
+.ac.deb{border-color:var(--amber);background:var(--al)}
+.ac .why{font-size:13px;color:var(--soft);display:none}
+.ac.ok .why,.ac.deb .why{display:block}
+.ac.ok .bt,.ac.deb .bt{display:none}
+@media(max-width:900px){.chars,.agrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="eye">Part 2 · Characteristics of life <span class="t">⏱ 4 min</span></div>
+<h1 class="st">Alive, once alive, or never alive?</h1>
+<p class="lede">Biologists use a checklist. A living thing shows <b>all</b> of these, not just some.</p>
+<div class="chars" id="chars"></div>
+<div class="agrid" id="alive"></div>
+<div class="talk"><i>?</i><div><b class="l">Talk it through</b>Fire grows, uses oxygen and spreads. Why isn't it alive? Which <b>one</b> characteristic rules it out most clearly?</div></div>
+</div></section>
+
+<!-- 4 LEVELS -->
+<section class="slide"><div class="in">
+<style>
+.lv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 15px;font-size:14px;font-weight:700;min-height:42px}
+.pool button:hover{border-color:var(--gm)}
+.ladder{display:flex;flex-direction:column-reverse;gap:5px}
+.rung{display:grid;grid-template-columns:30px 150px minmax(0,1fr);gap:10px;align-items:center;padding:7px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:13.5px;animation:pop .3s}
+.rung b{font:800 13px Poppins;color:#fff;background:var(--green);border-radius:50%;width:26px;height:26px;display:grid;place-items:center}
+.rung strong{font-family:Poppins}
+.rung span{color:var(--soft)}
+.empty{color:var(--soft);font-size:14px;padding:14px;border:2px dashed var(--line);border-radius:14px;text-align:center}
+@keyframes pop{from{transform:scale(.95);opacity:0}}
+@media(max-width:860px){.lv{grid-template-columns:1fr}.rung{grid-template-columns:30px 1fr}.rung span{grid-column:2}}
+</style>
+<div class="eye">Levels of organisation <span class="t">⏱ 3 min</span></div>
+<h1 class="st">Build the ladder, from atom to biosphere</h1>
+<p class="lede">Tap the levels in order, <b>smallest first</b>. Each rung is made of the ones below it. Our example follows a sea otter in a California kelp forest.</p>
+<div class="lv">
+  <div class="card"><h3 style="margin:0 0 10px">Tap the next smallest level</h3><div class="pool" id="lvPool"></div><div class="fb" id="lvFb"></div><div class="row" style="margin-top:12px"><button class="btn g" id="lvReset">↺ Start again</button></div></div>
+  <div><div class="ladder" id="ladder"><div class="empty">Your ladder builds here, from the bottom up</div></div></div>
+</div>
+<div class="talk"><i>?</i><div><b class="l">Talk it through</b>Which is the <b>smallest</b> level that is alive on its own? (This is the big idea of cell theory, coming next.)</div></div>
+</div></section>
+
+<!-- 5 CELL THEORY -->
+<section class="slide"><div class="in">
+<style>
+.ct{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.ct div{background:var(--gd);color:#fff;border-radius:16px;padding:16px 18px;font:600 16px/1.4 Poppins}
+.ct div b{display:block;font-size:30px;color:#FFB4A6;line-height:1}
+.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;position:relative}
+.tc{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left;box-shadow:var(--sh);min-height:120px;font-family:Inter}
+.tc .y{font:800 22px Poppins;color:var(--coral)}
+.tc .w{font:700 14px Poppins;display:block}
+.tc .d{display:none;font-size:13px;color:var(--soft);margin-top:6px}
+.tc .h{font-size:11.5px;color:var(--soft);margin-top:6px}
+.tc.open .d{display:block}.tc.open .h{display:none}
+.tc.open{border-color:var(--gm)}
+@media(max-width:900px){.ct{grid-template-columns:1fr}.tl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="eye">Cell theory <span class="t">⏱ 3 min</span></div>
+<h1 class="st">Three ideas that took 200 years to prove</h1>
+<p class="lede">Cell theory isn't a guess. It's built on evidence, and that evidence only appeared once people could build better microscopes.</p>
+<div class="ct"><div><b>1</b>All living things are made of one or more cells.</div><div><b>2</b>The cell is the basic unit of structure and function in living things.</div><div><b>3</b>All cells come from pre-existing cells.</div></div>
+<h3 style="margin:0 0 10px">The evidence trail · tap each scientist</h3>
+<div class="tl" id="tl"></div>
+<div class="talk"><i>?</i><div><b class="l">Talk it through</b>Why couldn't anyone prove cell theory in the year 1500? And: viruses are not made of cells. Does that break cell theory, or does it tell us something about viruses?</div></div>
+</div></section>
+
+<!-- 6 CELL EXPLORER -->
+<section class="slide"><div class="in">
+<style>
+.cx{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-size:13.5px;font-weight:700;min-height:40px}
+.tabs button.on{background:var(--green);border-color:var(--green);color:#fff}
+.cv{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:8px;position:relative}
+.cv svg{width:100%;height:auto;display:block}
+.cv .org{cursor:pointer}
+.cv .org:hover{filter:brightness(1.08) drop-shadow(0 0 3px rgba(224,86,63,.6))}
+.cv .org.sel{filter:drop-shadow(0 0 4px #E0563F) drop-shadow(0 0 2px #E0563F)}
+.cv text.lab{font:700 12px Poppins;fill:#20232B;paint-order:stroke;stroke:#fff;stroke-width:4px;pointer-events:none}
+.cv .kind{position:absolute;left:16px;top:12px;font:700 12px Poppins;background:var(--cream);padding:4px 10px;border-radius:99px;color:var(--soft)}
+.info h3{margin:0 0 2px;font-size:22px;color:var(--gd)}
+.info .an{color:var(--coral);font-weight:700;font-size:14px;margin-bottom:8px}
+.found{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.found span{font:700 12px Poppins;padding:4px 10px;border-radius:99px;background:var(--cream);color:#B3B6BF;text-decoration:line-through}
+.found span.y{background:var(--ml);color:#155C42;text-decoration:none}
+.ap{background:var(--pl);color:#4A3478;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:8px}
+.ap b{font-family:Poppins}
+.mis{margin-top:12px;background:var(--al);border-radius:14px;padding:12px 14px}
+.mis strong{font-family:Poppins;color:#8C6212;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.mis p{margin:4px 0 8px;font-weight:600}
+.pe{display:grid;gap:8px;margin-top:6px}
+.pe div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
+.pe div.ok{border-color:var(--mint);background:var(--ml)}
+.pe .b{display:flex;gap:5px}
+.pe .b button{border:1.5px solid var(--line);background:var(--cream);border-radius:99px;padding:5px 11px;font-size:12px;font-weight:700;min-height:34px}
+@media(max-width:900px){.cx{grid-template-columns:1fr}}
+</style>
+<div class="eye">Cell explorer <span class="t">⏱ 10 min</span></div>
+<h1 class="st">Four kinds of cell. Spot what's shared and what's not.</h1>
+<p class="lede">Pick a cell, then tap any part. Plant, animal and fungal cells are <b>eukaryotic</b> (DNA inside a nucleus). Bacteria are <b>prokaryotic</b> (no nucleus at all).</p>
+<div class="cx">
+  <div>
+    <div class="tabs" id="cTabs"></div>
+    <div class="cv"><span class="kind" id="cKind"></span><svg viewBox="0 0 520 380" id="cSvg" role="img" aria-label="Interactive cell diagram"></svg></div>
+    <div class="row" style="margin-top:10px"><button class="btn g" id="labBtn">Show labels</button><span style="font-size:13px;color:var(--soft)">Diagrams are simplified and not to scale: a bacterium is about 10× smaller than an animal cell.</span></div>
+  </div>
+  <div>
+    <div class="card info" id="cInfo"><h3>Tap a part of the cell</h3><p style="color:var(--soft)">You'll see what it does, a way to remember it, and which kinds of cell have it.</p></div>
+    <div class="mis"><strong>Find it! <span id="misN"></span></strong><p id="misQ"></p><div class="fb" id="misFb" style="margin-top:0"></div><button class="btn g" id="misSkip" style="font-size:12.5px;padding:6px 14px;min-height:36px">Skip ›</button></div>
+  </div>
+</div>
+<h3 style="margin:22px 0 4px">Prokaryote, eukaryote, or both?</h3>
+<div class="pe" id="pe"></div>
+<div class="nb"><i>📓</i><div>Draw a Venn diagram: <b>Prokaryotic | Both | Eukaryotic</b>. Put at least 3 things in each part.</div></div>
+</div></section>
+
+<!-- 7 SCALE -->
+<section class="slide"><div class="in">
+<style>
+.sc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.lg{position:relative;height:96px;margin:10px 6px 4px}
+.lg .ax{position:absolute;left:0;right:0;top:46px;height:8px;border-radius:99px;background:linear-gradient(90deg,#6B4FA0,#2B79C9,#2E9E76,#CE9526)}
+.lg .tk{position:absolute;top:58px;font:600 11px Inter;color:var(--soft);transform:translateX(-50%);white-space:nowrap}
+.lg .zone{position:absolute;top:0;height:40px;border-radius:8px;font:700 11px Poppins;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:0 4px}
+.lg .mk{position:absolute;top:38px;width:4px;height:24px;background:var(--coral);border-radius:2px;transform:translateX(-50%);transition:left .3s}
+.sz{display:flex;gap:16px;align-items:center;margin-top:12px}
+.sz .big{font:800 40px/1 Poppins;color:var(--gd)}
+.sz .e{font-size:44px}
+.see{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.see span{font:700 12px Poppins;padding:5px 11px;border-radius:99px;background:var(--cream);color:#B3B6BF}
+.see span.y{background:var(--ml);color:#155C42}
+input[type=range]{width:100%;accent-color:var(--coral);height:34px}
+.tri{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.tri svg{width:120px;flex:none}
+.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.ans input{font:700 18px Poppins;width:130px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);min-height:44px}
+.conv{font-size:13.5px;background:var(--sl);border-radius:12px;padding:8px 12px;margin-top:10px;color:#1B4F86}
+@media(max-width:900px){.sc{grid-template-columns:1fr}}
+</style>
+<div class="eye">Microscopy and scale <span class="t">⏱ 7 min</span></div>
+<h1 class="st">How small is small? And how do we measure it?</h1>
+<p class="lede">Each step on this scale is <b>10× bigger</b> than the one before. Slide through it, then use the magnification formula like a real microscopist.</p>
+<div class="sc">
+  <div class="card">
+    <h3 style="margin:0">The size ladder</h3>
+    <div class="lg" id="lg"></div>
+    <input type="range" id="szR" min="0" max="11" value="5" aria-label="Choose an object">
+    <div class="sz"><span class="e" id="szE"></span><div><div class="big" id="szN"></div><div style="font-weight:700" id="szT"></div><div style="color:var(--soft);font-size:14px" id="szX"></div></div></div>
+    <div class="see" id="szSee"></div>
+    <div class="conv"><b>Units:</b> 1 mm = 1,000 µm (micrometres) · 1 µm = 1,000 nm (nanometres)</div>
+  </div>
+  <div class="card">
+    <div class="tri">
+      <svg viewBox="0 0 120 104" aria-label="Magnification triangle: image equals actual times magnification"><polygon points="60,4 116,100 4,100" fill="#E1F3EA" stroke="#1F7A4D" stroke-width="3"/><line x1="26" y1="62" x2="94" y2="62" stroke="#1F7A4D" stroke-width="2.5"/><line x1="60" y1="62" x2="60" y2="100" stroke="#1F7A4D" stroke-width="2.5"/><text x="60" y="50" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="20" fill="#123D28">I</text><text x="38" y="88" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="20" fill="#E0563F">A</text><text x="82" y="88" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="20" fill="#2B79C9">M</text></svg>
+      <div><h3 style="margin:0">Image = Actual × Magnification</h3><p style="font-size:14px;color:var(--soft);margin:4px 0 0">Cover the letter you want. What's left tells you to multiply or divide. Always get both sizes into the <b>same unit</b> first.</p></div>
+    </div>
+    <div style="font-weight:700;font-size:16px;line-height:1.45" id="mQ"></div>
+    <div class="ans"><input id="mIn" inputmode="decimal" aria-label="Your answer"><span id="mU" style="font-weight:700"></span><button class="btn" id="mChk">Check</button><button class="btn g" id="mNew">New problem</button></div>
+    <div class="fb" id="mFb"></div>
+    <div style="margin-top:10px"><span class="pill" id="mScore">0 correct</span></div>
+  </div>
+</div>
+</div></section>
+
+<!-- 8 SA:V -->
+<section class="slide"><div class="in">
+<style>
+.sv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.sv svg{width:100%;height:auto;display:block}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.stat div{background:var(--cream);border-radius:12px;padding:8px 10px;text-align:center;font-size:12.5px;color:var(--soft);font-weight:600}
+.stat b{display:block;font:800 22px Poppins;color:var(--gd)}
+.stat div.k{background:var(--cl)}.stat div.k b{color:var(--coral)}
+.rb{display:grid;grid-template-columns:62px minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:13px;margin-bottom:5px}
+.rb .t{height:14px;background:var(--cream);border-radius:99px;overflow:hidden}
+.rb .f{height:100%;background:var(--gm);border-radius:99px}
+.rb.cur .f{background:var(--coral)}
+.rb.cur{font-weight:800}
+@media(max-width:900px){.sv{grid-template-columns:1fr}}
+</style>
+<div class="eye">Extension · bridging to high school <span class="t">⏱ 6 min</span></div>
+<h1 class="st">Why can't a single cell be the size of a football?</h1>
+<p class="lede">A cell takes in food and oxygen, and gets rid of waste, through its <b>surface</b>. But every bit of its <b>volume</b> needs supplies. Grow the cube and watch what happens.</p>
+<div class="sv">
+  <div class="card">
+    <svg viewBox="0 0 360 250" id="cube"></svg>
+    <label style="font:700 14px Poppins">Side length: <span id="sL">1 unit</span></label>
+    <input type="range" id="sR" min="1" max="6" value="1" aria-label="Cube side length">
+    <div class="stat"><div>Surface area<b id="sA"></b>6 × side²</div><div>Volume<b id="sV"></b>side³</div><div class="k">SA : V<b id="sQ"></b>surface per unit of volume</div></div>
+    <div id="sBars"></div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 4px">Model: dye soaking into agar cubes</h3>
+    <p style="font-size:14px;color:var(--soft)">In 10 minutes, dye soaks 1 unit into the cube from every side. This is the cross-section through the middle.</p>
+    <svg viewBox="0 0 300 220" id="dif"></svg>
+    <div class="row" style="margin-top:8px"><button class="btn c" id="dPlay">▶ Soak for 10 minutes</button><span class="pill" id="dPct">0% of the cube reached</span></div>
+    <div class="fb inf" id="dFb" style="display:none"></div>
+  </div>
+</div>
+<div class="talk"><i>?</i><div><b class="l">Talk it through</b>Your body is huge compared to a cell. How do your lungs, small intestine and blood solve the surface-area problem? (Hint: look up alveoli and villi.)</div></div>
+<div class="nb"><i>📓</i><div><b>Claim, evidence, reasoning:</b> "Cells need to stay small." Write your claim, use two numbers from the model as evidence, then explain why the numbers matter.</div></div>
+</div></section>
+
+<!-- 9 EXIT -->
+<section class="slide"><div class="in">
+<style>
+.xq{margin-bottom:14px}
+.xq h3{margin:0;font-size:16.5px}
+textarea{width:100%;min-height:90px;border-radius:14px;border:2px solid var(--line);padding:12px;font:16px/1.5 Inter;resize:vertical}
+</style>
+<div class="eye">Exit check <span class="t">⏱ 5 min</span></div>
+<h1 class="st">Five questions on today's lesson</h1>
+<p class="lede">No help this time. This shows how much stuck from today.</p>
+<div id="xq"></div>
+<div class="card"><span class="pill" id="xScore">0 / 5 answered</span>
+<h3 style="margin:12px 0 6px">His claim, evidence and reasoning (type what he says)</h3>
+<textarea id="cer" placeholder="Claim: … Evidence: … Reasoning: …"></textarea></div>
+</div></section>
+
+<!-- 10 REPORT -->
+<section class="slide"><div class="in">
+<style>
+.rp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.pt{width:100%;border-collapse:collapse;font-size:13.5px}
+.pt th{background:var(--green);color:#fff;font:700 12px Poppins;padding:8px 10px;text-align:left}
+.pt td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.pt td:first-child{font-weight:700;font-family:Poppins}
+.lvl{font:700 11.5px Poppins;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.fld{display:grid;gap:6px;margin-bottom:10px}
+.fld input{font:16px Inter;padding:9px 12px;border-radius:12px;border:2px solid var(--line);min-height:44px}
+.fld label{font:700 13px Poppins}
+#sum{min-height:260px;font-size:14px;background:var(--cream)}
+@media(max-width:900px){.rp{grid-template-columns:1fr}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}}
+</style>
+<div class="eye">Evaluation and pathway <span class="t">⏱ 2 min, then send to parent</span></div>
+<h1 class="st" id="rTitle">Evaan's starting level and pathway</h1>
+<p class="lede" id="rLede">Finish the baseline check to see his level here.</p>
+<div id="rRank"></div>
+<div class="rp">
+  <div>
+    <div class="card"><h3 style="margin:0 0 10px">Strand results</h3><div class="res" id="rBars"></div></div>
+    <div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px">Recommended pathway through the plan</h3><p style="font-size:13.5px;color:var(--soft)">B = Biology core · C = AP-bridging · D = Advanced+ (columns in Nivin's plan). Sessions are 50 minutes, approximate.</p>
+    <table class="pt stack"><thead><tr><th>Term</th><th>Baseline</th><th>Columns</th><th>Approach</th><th>Sessions</th></tr></thead><tbody id="rPath"></tbody></table>
+    <p style="margin:12px 0 0;font-size:14px" id="rTotal"></p></div>
+  </div>
+  <div class="card">
+    <div class="fld"><label for="sName">Student</label><input id="sName" value="Evaan"></div>
+    <div class="fld"><label for="tNotes">Teacher notes (strengths, misconceptions, how he works)</label><textarea id="tNotes" placeholder="e.g. Strong vocabulary; mixes up mass/volume units; explains well out loud…"></textarea></div>
+    <h3 style="margin:6px 0 6px">Parent summary</h3>
+    <textarea id="sum" readonly></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn c" id="copyBtn">Copy summary</button><button class="btn g" id="resetAll">Reset all results</button><span id="copyMsg" style="font-size:13px;color:var(--soft)"></span></div>
+  </div>
+</div>
+</div></section>
+
+</div>
+<button class="nav" id="prev" aria-label="Previous slide">‹</button>
+<button class="nav" id="next" aria-label="Next slide">›</button>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='evaanTrialV1';
+let S={diag:{log:[],scores:[],done:false},exit:{},notes:'',cer:'',name:'Evaan',goals:[]};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.diag)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- navigation ---------- */
+const slides=$$('.slide');let at=0;
+$('#dots').innerHTML=slides.map((_,i)=>`<button class="dot" aria-label="Slide ${i+1}"></button>`).join('');
+const dots=$$('.dot');
+function go(i){at=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.classList.toggle('on',j===at));dots.forEach((d,j)=>d.classList.toggle('on',j===at));slides[at].scrollTop=0;if(at===slides.length-1)report();}
+dots.forEach((d,i)=>d.onclick=()=>go(i));
+$('#prev').onclick=()=>go(at-1);$('#next').onclick=()=>go(at+1);$('#goBtn').onclick=()=>go(1);
+addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='ArrowRight')go(at+1);if(e.key==='ArrowLeft')go(at-1)});
+
+/* ---------- clock ---------- */
+let t0=null,acc=0,tid=null;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+function tick(){const s=acc+(t0?(Date.now()-t0)/1000:0);$('#clk').textContent=fmt(s)+' / 50:00';$('#clk').classList.toggle('late',s>=45*60)}
+$('#clkBtn').onclick=()=>{if(t0){acc+=(Date.now()-t0)/1000;t0=null;clearInterval(tid);$('#clkBtn').textContent='▶ Resume'}else{t0=Date.now();tid=setInterval(tick,500);$('#clkBtn').textContent='❚❚ Pause'}};
+$('#clkReset').onclick=()=>{acc=0;if(t0)t0=Date.now();tick()};
+
+/* ---------- welcome ---------- */
+const GOALS=['I can show what I already know across biology (baseline check)','I can use the characteristics of life to decide if something is alive','I can put the levels of organisation in order','I can compare prokaryotic and eukaryotic cells and name what organelles do','I can calculate actual size using magnification','I can explain why cells are small using surface area to volume ratio'];
+$('#goals').innerHTML=GOALS.map((g,i)=>`<div class="goal${S.goals[i]?' done':''}" data-i="${i}" role="button" tabindex="0"><i>${i+1}</i><span>${g}</span></div>`).join('');
+$$('.goal').forEach(g=>g.onclick=()=>{const i=+g.dataset.i;S.goals[i]=!S.goals[i];g.classList.toggle('done');save()});
+const AG=[['var(--green)',2,'Welcome','Goals and a quick chat'],['var(--coral)',12,'Baseline check','Seven areas, getting harder as he goes'],['var(--sky)',7,'What is life?','Alive or not, levels of organisation, cell theory'],['var(--amber)',10,'Cell explorer','Animal, plant, fungal and bacterial cells'],['var(--purple)',13,'Scale and SA:V','Magnification maths, why cells stay tiny'],['var(--mint)',6,'Exit check and next steps','Five questions, then his pathway']];
+$('#agenda').innerHTML=AG.map(a=>`<div class="ag"><b style="background:${a[0]}">${a[1]}<small>min</small></b><div><strong>${a[2]}</strong>${a[3]}</div></div>`).join('');
+
+/* ---------- diagnostic ---------- */
+const TIER=['Middle school','Bridge','Advanced'];
+const STR=[
+ {n:'Cells and organisation',s:'Cells',q:[
+  {q:'Which structure is found in plant cells but NOT in animal cells?',o:['Nucleus','Cell membrane','Mitochondrion','Cell wall'],a:3,w:'Plant cells have a cellulose cell wall outside the membrane. Animal cells have only a membrane.'},
+  {q:'A plant cell is put into very salty water. What happens?',o:['Salt moves out of the cell, so it swells','Water moves out by osmosis, so the cell shrinks','Water rushes in and the cell bursts','Nothing, because the cell wall stops all movement'],a:1,w:'Water moves by osmosis from where there is more water (inside) to less water (the salty side), so the cell loses water.'},
+  {q:'Why are most cells microscopic?',o:['Bigger cells would be too heavy','As a cell gets bigger, its surface area to volume ratio falls, so the membrane cannot supply the inside fast enough','Cells run out of DNA if they grow','The nucleus can only make small cells'],a:1,w:'Volume grows faster than surface area, so large cells cannot exchange materials quickly enough.'}]},
+ {n:'Biomolecules and cell energy',s:'Energy',q:[
+  {q:'What does a plant need to carry out photosynthesis?',o:['Oxygen, glucose and light','Carbon dioxide, water and light','Nitrogen, soil and heat','Oxygen and water only'],a:1,w:'Carbon dioxide + water, using light energy, make glucose + oxygen.'},
+  {q:'An enzyme stops working after being heated to 80 °C. Why?',o:['The enzyme was killed because it was alive','Its active site changed shape (it was denatured), so the substrate no longer fits','The substrate melted','The enzyme was used up in the reaction'],a:1,w:'Enzymes are proteins. High heat changes their 3D shape, including the active site. Enzymes are not alive and are not used up.'},
+  {q:'In aerobic respiration, where is most of the ATP made?',o:['Glycolysis in the cytoplasm','The electron transport chain in the mitochondria','The Calvin cycle in chloroplasts','Fermentation in the cytoplasm'],a:1,w:'The electron transport chain on the inner mitochondrial membrane makes most ATP (by chemiosmosis).'}]},
+ {n:'Ecology and ecosystems',s:'Ecology',q:[
+  {q:'Grass → rabbit → fox. What is the rabbit?',o:['Producer','Primary consumer','Secondary consumer','Decomposer'],a:1,w:'The rabbit eats the producer, so it is the first (primary) consumer.'},
+  {q:'Producers in a food chain store 10,000 kJ of energy. About how much reaches the secondary consumers?',o:['5,000 kJ','1,000 kJ','100 kJ','10 kJ'],a:2,w:'About 10% passes up each level: 10,000 → 1,000 (primary) → 100 (secondary).'},
+  {q:'A deer population grows quickly, then levels off at about 500 and stays there. What best explains this?',o:['The deer stopped reproducing completely','Limiting factors such as food and space set a carrying capacity','The population will always keep growing','Predators always remove exactly the new births'],a:1,w:'Logistic growth: limiting factors cap the population at the carrying capacity.'}]},
+ {n:'DNA and cell division',s:'DNA',q:[
+  {q:'In a plant or animal cell, where is most of the DNA found?',o:['Cell membrane','Nucleus','Vacuole','Ribosome'],a:1,w:'In eukaryotic cells, DNA is kept in the nucleus (a little is also in mitochondria and chloroplasts).'},
+  {q:'One strand of DNA reads A T T G C. What is the matching strand?',o:['A T T G C','T A A C G','U A A C G','G C C A T'],a:1,w:'A pairs with T, and G pairs with C. (U is only in RNA.)'},
+  {q:'A human body cell has 46 chromosomes. How many does a sperm cell made by meiosis have?',o:['92','46','23','12'],a:2,w:'Meiosis halves the chromosome number, so fertilisation restores 46.'}]},
+ {n:'Inheritance and genetics',s:'Genetics',q:[
+  {q:'"Brown eyes" is an example of…',o:['A genotype','A phenotype','A chromosome','A mutation'],a:1,w:'The phenotype is the trait you can observe. The genotype is the pair of alleles (for example Bb).'},
+  {q:'Two parents are both Bb. What is the chance a child is bb?',o:['0','1 in 4','1 in 2','3 in 4'],a:1,w:'The Punnett square gives BB, Bb, Bb, bb, so 1 out of 4.'},
+  {q:'A red flower crossed with a white flower gives all pink offspring. This is…',o:['Codominance','Incomplete dominance','Sex-linked inheritance','A new mutation'],a:1,w:'Neither allele fully dominates, so the traits blend. In codominance both would show (for example red and white patches).'}]},
+ {n:'Evolution and diversity',s:'Evolution',q:[
+  {q:'Which statement best describes natural selection?',o:['Animals change their bodies on purpose to survive','Individuals with helpful traits are more likely to survive and reproduce','Every individual gets stronger each generation','Only the biggest animals survive'],a:1,w:'Variation already exists; helpful inherited traits get passed on more often.'},
+  {q:'Bacteria become resistant to an antibiotic. What is the best explanation?',o:['The antibiotic taught the bacteria to resist it','A few bacteria already had a resistance mutation, survived and reproduced','The bacteria decided to change their DNA','Resistance appears because the antibiotic is old'],a:1,w:'The antibiotic selects for bacteria that were already resistant. It does not cause the resistance.'},
+  {q:'In a very small, isolated population, allele frequencies change by chance from one generation to the next. This is called…',o:['Gene flow','Natural selection','Genetic drift','Artificial selection'],a:2,w:'Genetic drift is random change in allele frequencies, strongest in small populations.'}]},
+ {n:'Science skills and maths',s:'Skills',q:[
+  {q:'You test how the amount of light affects plant growth. What is the independent variable?',o:['Plant height','Amount of light','Type of soil','Amount of water'],a:1,w:'The independent variable is the one you change on purpose. Height is the dependent variable you measure.'},
+  {q:'A drawing of a cell is 5 mm long at ×1,000 magnification. What is the cell\'s actual length?',o:['5 mm','0.5 mm','5 µm','5,000 mm'],a:2,w:'Actual = image ÷ magnification = 5 mm ÷ 1,000 = 0.005 mm = 5 µm.'},
+  {q:'A cube-shaped cell has sides of 2 µm. What is its surface area to volume ratio?',o:['3 : 1','1 : 3','6 : 1','2 : 1'],a:0,w:'SA = 6 × 2² = 24 µm². V = 2³ = 8 µm³. 24 : 8 = 3 : 1.'}]}
+];
+const LV=['Not yet','Core','Bridge','Advanced'],LC=['#B3B6BF','#4FA974','#2B79C9','#6B4FA0'];
+let ds=0,dt=0,dLock=false;
+function dRestore(){ds=S.diag.scores.length;dt=0}
+dRestore();
+function dStrands(){$('#dStr').innerHTML=STR.map((s,i)=>`<span class="${i<ds||S.diag.done?'fin':i===ds?'cur':''}">${i+1} · ${s.s}</span>`).join('')}
+function dRender(){
+  dStrands();
+  if(S.diag.done){dResults();return}
+  const st=STR[ds],q=st.q[dt];dLock=false;
+  $('#dBox').innerHTML=`<div class="row" style="justify-content:space-between"><b style="font-family:Poppins;color:var(--gd)">${st.n}</b><span class="tiers">${TIER.map((t,i)=>`<b class="${i===dt?'cur':''}">${t}</b>`).join('')}</span></div>
+  <div class="dq">${q.q}</div>
+  <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span>${o}</button>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn g" id="dUnk">I haven't learned this yet</button><button class="btn" id="dNext" style="display:none">Next ›</button></div>
+  <div class="fb" id="dFb"></div>`;
+  $$('#dBox .opt').forEach(b=>b.onclick=()=>dAnswer(+b.dataset.i));
+  $('#dUnk').onclick=()=>dAnswer(-1);
+}
+function dAnswer(i){
+  if(dLock)return;dLock=true;
+  const q=STR[ds].q[dt],ok=i===q.a;
+  $$('#dBox .opt').forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('right');if(j===i&&!ok)b.classList.add('wrong')});
+  S.diag.log.push({s:ds,t:dt,ok,unk:i<0});
+  const fb=$('#dFb');fb.className='fb '+(ok?'ok':i<0?'inf':'no');fb.textContent=(ok?'✓ Correct. ':i<0?'Noted: new idea. ':'Not quite. ')+q.w;
+  $('#dUnk').style.display='none';const n=$('#dNext');n.style.display='';
+  const last=!(ok&&dt<2);
+  if(last){S.diag.scores[ds]=ok?dt+1:dt;if(ds===STR.length-1)n.textContent='See results ›'}
+  save();
+  n.onclick=()=>{if(!last){dt++}else{ds++;dt=0;if(ds>=STR.length)S.diag.done=true;save()}dRender()};
+}
+function rankOf(tot){return tot<=5?[1,'Foundation Builder','Most ideas are new. We teach the middle school core (column B) thoroughly, with maths support built in, and add bridge topics once each idea is secure.']:tot<=10?[2,'Core Ready','A solid start on middle school biology. Teach column B fully, adding bridge topics (column C) in the strands where he is already strong.']:tot<=15?[3,'Bridge Ready','Middle school ideas are mostly secure. Review column B quickly, then spend most time on bridge topics (column C), sampling advanced topics (column D).']:[4,'Advanced Track','Strong across the board. Test out of column B and work mainly in columns C and D, with plenty of data and reasoning practice.']}
+function barsHTML(){return STR.map((s,i)=>{const v=S.diag.scores[i]??0;return`<div class="bar"><span>${s.n}</span><div class="tr"><div class="fl" style="width:${v/3*100}%;background:${LC[v]}"></div></div><em style="color:${LC[v]}">${v}/3 · ${LV[v]}</em></div>`}).join('')}
+function total(){return STR.reduce((a,_,i)=>a+(S.diag.scores[i]??0),0)}
+function rankHTML(){const t=total(),r=rankOf(t);return`<div class="rank"><div class="n">L${r[0]}</div><div><h3>Level ${r[0]} · ${r[1]} <span style="font-size:15px;color:#CFEBDB">(${t} / 21)</span></h3><p>${r[2]}</p></div></div>`}
+function dResults(){
+  const unk=S.diag.log.filter(l=>l.unk).length;
+  $('#dBox').innerHTML=rankHTML()+`<div class="res">${barsHTML()}</div><p style="margin:14px 0 0;font-size:14px;color:var(--soft)">${S.diag.log.length} questions answered · ${unk} marked "not learned yet".</p><div class="row" style="margin-top:12px"><button class="btn" id="dGo">On to the lesson ›</button><button class="btn g" id="dAgain">Redo baseline</button></div>`;
+  $('#dGo').onclick=()=>go(3);
+  $('#dAgain').onclick=()=>{S.diag={log:[],scores:[],done:false};save();dRestore();dRender()};
+}
+dRender();
+
+/* ---------- alive ---------- */
+const CH=[['Cells','Made of one or more cells'],['DNA','Uses a genetic code'],['Grow','Grows and develops'],['Energy','Takes in and uses energy'],['Respond','Responds to its surroundings'],['Balance','Keeps a stable inside (homeostasis)'],['Reproduce','Makes more of its own kind'],['Evolve','Populations change over generations']];
+$('#chars').innerHTML=CH.map(c=>`<div><b>${c[0]}</b>${c[1]}</div>`).join('');
+const AL=[['🍞','Yeast','L','A single-celled fungus. It has cells and DNA, uses sugar for energy and reproduces by budding.'],['🔥','Fire','N','It "grows" and uses oxygen, but has no cells and no DNA, and cannot keep a stable inside.'],['🌰','An acorn','L','It is dormant, not dead. Its cells are alive and waiting for water and warmth.'],['🍂','A fallen leaf','O','Made of cells, but they have died and no longer carry out life processes.'],['🧂','A salt crystal','N','Crystals can grow, but they have no cells, no DNA and do not use energy.'],['🦠','A virus','V','Scientists still argue! Viruses have genes and evolve, but have no cells and can only reproduce inside a host cell. Most biologists say not alive.'],['🤖','A robot vacuum','N','It uses energy and responds to its surroundings, but has no cells and cannot reproduce.'],['🪵','A wooden table','O','Wood is made of the cell walls of a tree that was once alive.']];
+const AN={L:'Living',O:'Once living',N:'Never living'};
+$('#alive').innerHTML=AL.map((a,i)=>`<div class="ac" data-i="${i}"><span class="e">${a[0]}</span><h3>${a[1]}</h3><div class="bt">${['L','O','N'].map(k=>`<button data-k="${k}">${AN[k]}</button>`).join('')}</div><div class="why"></div></div>`).join('');
+$$('.ac').forEach(c=>c.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=AL[+c.dataset.i];
+  if(a[2]==='V'){c.classList.add('deb');c.querySelector('.why').innerHTML='<b>Debate!</b> '+a[3];return}
+  if(b.dataset.k===a[2]){c.classList.add('ok');c.querySelector('.why').innerHTML=`<b>✓ ${AN[a[2]]}.</b> ${a[3]}`}
+  else{c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}}));
+
+/* ---------- levels ---------- */
+const LVL=[['Atom','a carbon atom'],['Molecule','a protein or DNA molecule'],['Organelle','a mitochondrion'],['Cell','a muscle cell'],['Tissue','muscle tissue'],['Organ','the otter\'s heart'],['Organ system','the circulatory system'],['Organism','one sea otter'],['Population','all the sea otters in Monterey Bay'],['Community','every species in the kelp forest'],['Ecosystem','the kelp forest plus water, rocks and sunlight'],['Biosphere','all life on Earth']];
+let lvN=0;
+function lvBuild(){lvN=0;$('#lvFb').className='fb';$('#ladder').innerHTML='<div class="empty">Your ladder builds here, from the bottom up</div>';
+  $('#lvPool').innerHTML=LVL.map((l,i)=>[l,i,Math.random()]).sort((a,b)=>a[2]-b[2]).map(x=>`<button data-i="${x[1]}">${x[0][0]}</button>`).join('');
+  $$('#lvPool button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+    if(i===lvN){if(!lvN)$('#ladder').innerHTML='';$('#ladder').insertAdjacentHTML('beforeend',`<div class="rung"><b>${i+1}</b><strong>${LVL[i][0]}</strong><span>${LVL[i][1]}</span></div>`);b.remove();lvN++;
+      if(lvN===LVL.length){$('#lvFb').className='fb ok';$('#lvFb').textContent='Complete! The cell (rung 4) is the smallest level that is alive on its own.'}else $('#lvFb').className='fb'}
+    else{$('#lvFb').className='fb no';$('#lvFb').textContent=`Not yet. Is "${LVL[i][0]}" made of something still in the pool?`;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}})}
+$('#lvReset').onclick=lvBuild;lvBuild();
+
+/* ---------- timeline ---------- */
+const TL=[['1665','Robert Hooke','Looked at thin cork through a microscope and saw tiny boxes. He called them "cells". They were the empty walls of dead plant cells.'],['1670s','Antonie van Leeuwenhoek','Made much stronger lenses and was the first to see living single-celled organisms, including bacteria, in pond water and his own teeth scrapings.'],['1838','Matthias Schleiden','Concluded that all plants are made of cells.'],['1839','Theodor Schwann','Showed animals are made of cells too, so cells are the building blocks of all living things.'],['1855','Rudolf Virchow','Argued that all cells come from pre-existing cells, building on Robert Remak\'s observations of cells dividing.']];
+$('#tl').innerHTML=TL.map(t=>`<button class="tc"><span class="y">${t[0]}</span><span class="w">${t[1]}</span><span class="d">${t[2]}</span><span class="h">Tap to reveal</span></button>`).join('');
+$$('.tc').forEach(c=>c.onclick=()=>c.classList.toggle('open'));
+
+/* ---------- cell explorer ---------- */
+const ORG={
+ membrane:['Cell membrane','The gatekeeper','A thin, flexible layer around every cell. It controls what enters and leaves.','APBF','It is a phospholipid bilayer with proteins in it. You\'ll model how substances cross it (diffusion, osmosis, active transport) in later lessons.'],
+ cytoplasm:['Cytoplasm','The factory floor','Jelly-like fluid where many chemical reactions happen. Organelles sit in it.','APBF'],
+ nucleus:['Nucleus','The control centre / library','Holds the DNA, the instructions for making proteins. The darker spot inside is the nucleolus, which helps make ribosomes.','APF'],
+ er:['Endoplasmic reticulum','The assembly line','A network of membranes. Rough ER has ribosomes on it and helps make and move proteins. Smooth ER makes lipids.','APF'],
+ golgi:['Golgi apparatus','The post office','Modifies, packages and ships proteins to where they are needed, inside or outside the cell.','APF'],
+ mito:['Mitochondrion','The power station','Site of aerobic respiration: releases energy from glucose as ATP. Busy cells like muscle have thousands.','APF','Endosymbiotic theory: mitochondria were once free-living bacteria. Evidence: they have their own circular DNA, bacteria-sized ribosomes and a double membrane.'],
+ lysosome:['Lysosome','The recycling crew','Small sacs of digestive enzymes that break down worn-out parts and invaders. Mainly in animal cells.','A'],
+ ribosome:['Ribosomes','The protein builders','Tiny structures that read genetic instructions and join amino acids into proteins. Every cell has them.','APBF','Bacterial ribosomes (70S) are smaller than eukaryotic ones (80S). Some antibiotics target only the 70S kind, so they harm bacteria but not us.'],
+ vacuole:['Vacuole','The storage tank','Stores water and dissolved substances. In plants, one big permanent vacuole full of cell sap pushes outward and keeps the cell firm.','APF'],
+ wall:['Cell wall','The armour','A tough layer outside the membrane that supports the cell and stops it bursting. Plants use cellulose, fungi use chitin, bacteria use peptidoglycan.','PBF'],
+ chloro:['Chloroplast','The solar panel','Contains green chlorophyll that absorbs light for photosynthesis, making glucose from carbon dioxide and water.','P','Like mitochondria, chloroplasts have their own DNA and double membranes. They probably came from photosynthetic bacteria (endosymbiosis).'],
+ nucleoid:['Nucleoid (circular DNA)','DNA with no walls','Bacteria have no nucleus. Their main DNA is one long loop that sits loose in the cytoplasm.','B'],
+ plasmid:['Plasmids','Bonus instructions','Small extra loops of DNA. They can carry genes such as antibiotic resistance and can be passed between bacteria.','B','Scientists use plasmids to put new genes into bacteria. That is how human insulin is made for people with diabetes.'],
+ flagellum:['Flagellum','The propeller','A whip-like tail that spins to move the bacterium through liquid.','B'],
+ pili:['Pili','Grappling hooks','Short hair-like threads that help bacteria stick to surfaces and to each other.','B'],
+ capsule:['Slime capsule','The raincoat','A sticky outer layer in some bacteria. It protects them from drying out and from white blood cells.','B'],
+ bud:['Bud','A new cell forming','Yeast reproduce asexually by budding: a copy of the nucleus moves into a small outgrowth that pinches off as a new cell.','F']
+};
+const FN={A:'Animal',P:'Plant',B:'Bacteria',F:'Fungus'};
+const mito=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="34" ry="15" fill="#F4A261" stroke="#B5651D" stroke-width="3"/><path d="M-26,0 q6,-10 12,0 q6,10 12,0 q6,-10 12,0 q6,10 12,0" stroke="#B5651D" fill="none" stroke-width="2.5"/></g>`;
+const chl=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="32" ry="15" fill="#6CC24A" stroke="#2F7D1E" stroke-width="3"/><g fill="#2F7D1E"><rect x="-20" y="-6" width="9" height="12" rx="2"/><rect x="-5" y="-6" width="9" height="12" rx="2"/><rect x="10" y="-6" width="9" height="12" rx="2"/></g></g>`;
+const ribo=pts=>pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="#3A3F4B"/>`).join('');
+const nuc=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#C9B6E8" stroke="#6B4FA0" stroke-width="4"/><circle cx="${x+8}" cy="${y-6}" r="${r*.3}" fill="#8E6CC8"/><path d="M${x-r*.6},${y+r*.3} q8,-12 16,0 t16,0" fill="none" stroke="#8E6CC8" stroke-width="2"/>`;
+const golgi=(x,y,s)=>`<g fill="none" stroke="#E0A030" stroke-width="${6*s}" stroke-linecap="round">${[0,1,2,3].map(i=>`<path d="M${x-30*s+i*2},${y+i*11*s} q${30*s},-${18*s} ${60*s-i*4},0"/>`).join('')}</g>`;
+const G=(k,inner)=>`<g class="org" data-k="${k}">${inner}</g>`;
+const CELLS={
+ animal:{t:'Animal cell · eukaryotic',svg:
+  G('cytoplasm',`<path d="M60,190 C60,80 170,40 270,42 C390,44 470,100 468,190 C466,290 380,342 260,340 C140,338 60,300 60,190Z" fill="#FDECE7"/>`)+
+  G('ribosome',ribo([[110,150],[180,90],[330,80],[420,170],[300,330],[230,320],[90,240],[380,290],[160,240],[410,250]]))+
+  G('nucleus',nuc(235,185,58))+
+  G('er',`<g fill="none" stroke="#5B8DD6" stroke-width="6" stroke-linecap="round"><path d="M302,128 q22,20 0,40 q-22,20 0,40 q22,20 0,40"/><path d="M322,122 q22,22 0,44 q-22,22 0,44 q22,22 0,44"/></g>${ribo([[312,136],[290,170],[313,210],[333,130],[312,175],[333,215]])}`)+
+  G('golgi',golgi(390,240,1))+
+  G('mito',mito(140,115,-20)+mito(395,135,25)+mito(125,270,15))+
+  G('lysosome',`<circle cx="420" cy="300" r="11" fill="#9FD8B5" stroke="#2E9E76" stroke-width="3"/><circle cx="95" cy="195" r="10" fill="#9FD8B5" stroke="#2E9E76" stroke-width="3"/>`)+
+  G('vacuole',`<circle cx="205" cy="295" r="15" fill="#D6ECFA" stroke="#2B79C9" stroke-width="3"/>`)+
+  G('membrane',`<path d="M60,190 C60,80 170,40 270,42 C390,44 470,100 468,190 C466,290 380,342 260,340 C140,338 60,300 60,190Z" fill="none" stroke="#E0563F" stroke-width="6"/><path d="M60,190 C60,80 170,40 270,42 C390,44 470,100 468,190 C466,290 380,342 260,340 C140,338 60,300 60,190Z" fill="none" stroke="transparent" stroke-width="18"/>`),
+  lab:[['nucleus',235,260,'Nucleus'],['mito',140,90,'Mitochondrion'],['er',345,105,'Rough ER'],['golgi',395,282,'Golgi'],['lysosome',430,330,'Lysosome'],['vacuole',205,328,'Vacuole'],['membrane',268,32,'Cell membrane'],['cytoplasm',115,330,'Cytoplasm'],['ribosome',170,234,'Ribosome']]},
+ plant:{t:'Plant cell · eukaryotic',svg:
+  G('wall',`<rect x="20" y="20" width="480" height="340" rx="18" fill="#BFE0A6" stroke="#3E7A2E" stroke-width="4"/>`)+
+  G('cytoplasm',`<rect x="36" y="36" width="448" height="308" rx="12" fill="#F4FBEA"/>`)+
+  G('ribosome',ribo([[90,200],[110,70],[370,170],[440,160],[260,300],[150,310],[460,330],[380,60]]))+
+  G('vacuole',`<rect x="120" y="85" width="230" height="195" rx="44" fill="#D6ECFA" stroke="#2B79C9" stroke-width="3"/>`)+
+  G('nucleus',nuc(425,100,40))+
+  G('er',`<g fill="none" stroke="#5B8DD6" stroke-width="5" stroke-linecap="round"><path d="M378,62 q-14,16 0,32 q14,16 0,32 q-14,16 0,32"/></g>${ribo([[372,72],[385,104],[371,136]])}`)+
+  G('chloro',chl(66,130,90)+chl(66,255,90)+chl(200,60,0)+chl(300,60,0)+chl(200,312,0)+chl(320,312,0))+
+  G('mito',mito(420,205,70)+mito(110,318,-10))+
+  G('golgi',golgi(440,265,.75))+
+  G('membrane',`<rect x="36" y="36" width="448" height="308" rx="12" fill="none" stroke="#E0563F" stroke-width="3"/><rect x="36" y="36" width="448" height="308" rx="12" fill="none" stroke="transparent" stroke-width="10"/>`),
+  lab:[['wall',260,15,'Cell wall'],['vacuole',235,188,'Large vacuole'],['nucleus',425,155,'Nucleus'],['chloro',200,92,'Chloroplast'],['mito',420,252,'Mitochondrion'],['membrane',100,52,'Membrane'],['golgi',445,300,'Golgi']]},
+ bacteria:{t:'Bacterial cell · prokaryotic',svg:
+  G('capsule',`<rect x="68" y="108" width="384" height="164" rx="82" fill="#FFF3D6" stroke="#CE9526" stroke-width="3" stroke-dasharray="7 5"/>`)+
+  G('pili',`<g stroke="#8C6212" stroke-width="3" stroke-linecap="round"><path d="M150,110 l-8,-30"/><path d="M210,108 l0,-32"/><path d="M290,108 l6,-30"/><path d="M180,272 l-6,30"/><path d="M260,272 l2,32"/><path d="M340,272 l8,28"/></g>`)+
+  G('flagellum',`<path d="M450,190 q14,-22 28,0 q14,22 28,0" stroke="#585E6C" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M450,190 q14,-22 28,0 q14,22 28,0" stroke="transparent" stroke-width="18" fill="none"/>`)+
+  G('wall',`<rect x="84" y="124" width="352" height="132" rx="66" fill="#E8D9B5" stroke="#8C6212" stroke-width="3"/>`)+
+  G('cytoplasm',`<rect x="96" y="136" width="328" height="108" rx="54" fill="#FFF9EC"/>`)+
+  G('ribosome',ribo([[140,190],[175,215],[330,150],[300,230],[390,190],[230,150],[210,228],[350,200]]))+
+  G('nucleoid',`<path d="M205,190 C205,152 262,152 272,172 C282,192 330,158 322,195 C314,232 262,212 252,222 C238,236 205,226 205,190Z" fill="none" stroke="#6B4FA0" stroke-width="4"/><path d="M205,190 C205,152 262,152 272,172 C282,192 330,158 322,195 C314,232 262,212 252,222 C238,236 205,226 205,190Z" fill="none" stroke="transparent" stroke-width="16"/>`)+
+  G('plasmid',`<g fill="none" stroke="#6B4FA0" stroke-width="3"><circle cx="150" cy="162" r="9"/><circle cx="372" cy="222" r="9"/><circle cx="384" cy="160" r="8"/></g>`)+
+  G('membrane',`<rect x="96" y="136" width="328" height="108" rx="54" fill="none" stroke="#E0563F" stroke-width="3"/><rect x="96" y="136" width="328" height="108" rx="54" fill="none" stroke="transparent" stroke-width="9"/>`),
+  lab:[['nucleoid',262,266,'Nucleoid (DNA)'],['plasmid',150,186,'Plasmid'],['flagellum',478,226,'Flagellum'],['pili',210,70,'Pili'],['capsule',260,320,'Capsule'],['wall',100,104,'Cell wall'],['ribosome',330,138,'Ribosome']]},
+ yeast:{t:'Fungal cell (yeast) · eukaryotic',svg:
+  G('bud',`<ellipse cx="408" cy="92" rx="64" ry="50" fill="#EADFC4" stroke="#8C6212" stroke-width="3"/><ellipse cx="408" cy="92" rx="54" ry="40" fill="#FFF8E8" stroke="#E0563F" stroke-width="2.5"/><circle cx="415" cy="92" r="16" fill="#C9B6E8" stroke="#6B4FA0" stroke-width="3"/>`)+
+  G('wall',`<ellipse cx="230" cy="200" rx="182" ry="142" fill="#EADFC4" stroke="#8C6212" stroke-width="3"/>`)+
+  G('cytoplasm',`<ellipse cx="230" cy="200" rx="170" ry="130" fill="#FFF8E8"/>`)+
+  G('ribosome',ribo([[120,200],[180,110],[320,140],[350,260],[230,300],[160,270],[290,290],[100,240]]))+
+  G('nucleus',nuc(185,180,40))+
+  G('er',`<g fill="none" stroke="#5B8DD6" stroke-width="5" stroke-linecap="round"><path d="M230,140 q14,14 0,28 q-14,14 0,28"/></g>`)+
+  G('vacuole',`<circle cx="295" cy="205" r="46" fill="#D6ECFA" stroke="#2B79C9" stroke-width="3"/>`)+
+  G('mito',mito(160,285,10)+mito(300,108,-20)+mito(110,145,65))+
+  G('golgi',golgi(220,250,.6))+
+  G('membrane',`<ellipse cx="230" cy="200" rx="170" ry="130" fill="none" stroke="#E0563F" stroke-width="3"/><ellipse cx="230" cy="200" rx="170" ry="130" fill="none" stroke="transparent" stroke-width="10"/>`),
+  lab:[['bud',408,160,'Bud'],['wall',90,52,'Cell wall'],['nucleus',185,238,'Nucleus'],['vacuole',295,262,'Vacuole'],['mito',300,85,'Mitochondrion']]}
+};
+const CT={animal:'🐾 Animal',plant:'🌿 Plant',yeast:'🍄 Fungus',bacteria:'🦠 Bacterium'};
+let cur='animal',labs=false,selK=null;
+$('#cTabs').innerHTML=Object.keys(CT).map(k=>`<button data-c="${k}">${CT[k]}</button>`).join('');
+$$('#cTabs button').forEach(b=>b.onclick=()=>showCell(b.dataset.c));
+function showCell(c){cur=c;const C=CELLS[c];$('#cKind').textContent=C.t;
+  $('#cSvg').innerHTML=C.svg+(labs?C.lab.map(l=>`<text class="lab" x="${l[1]}" y="${l[2]}" text-anchor="middle">${l[3]}</text>`).join(''):'');
+  $$('#cTabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+  $$('#cSvg .org').forEach(g=>g.onclick=()=>pick(g.dataset.k));
+  if(selK)$$(`#cSvg .org[data-k="${selK}"]`).forEach(g=>g.classList.add('sel'));}
+function pick(k){selK=k;$$('#cSvg .org').forEach(g=>g.classList.toggle('sel',g.dataset.k===k));const o=ORG[k];
+  $('#cInfo').innerHTML=`<h3>${o[0]}</h3><div class="an">Think of it as: ${o[1]}</div><p>${o[2]}</p><div class="found">${'APFB'.split('').map(f=>`<span class="${o[3].includes(f)?'y':''}">${FN[f]}</span>`).join('')}</div>${o[4]?`<div class="ap"><b>Going deeper:</b> ${o[4]}</div>`:''}`;
+  mCheck(k);}
+$('#labBtn').onclick=()=>{labs=!labs;$('#labBtn').textContent=labs?'Hide labels':'Show labels';showCell(cur)};
+const MIS=[['plant','chloro','Find where photosynthesis happens.'],['animal','mito','Find where aerobic respiration releases energy as ATP.'],['bacteria','nucleoid','This cell has no nucleus. Find where its DNA is.'],['animal','golgi','Find the part that packages and ships proteins.'],['yeast','bud','Yeast reproduce asexually. Find the evidence.'],['plant','wall','Find the part that stops a plant cell bursting in pure water.'],['bacteria','plasmid','Find the small DNA loops that can carry antibiotic resistance.']];
+let mi=0;
+function mShow(){const fb=$('#misFb');fb.className='fb';if(mi>=MIS.length){$('#misN').textContent='';$('#misQ').textContent='All found! 🎉 Now try the prokaryote/eukaryote sort below.';$('#misSkip').style.display='none';return}
+  $('#misN').textContent=`(${mi+1}/${MIS.length})`;$('#misQ').textContent=MIS[mi][2];if(cur!==MIS[mi][0]){selK=null;showCell(MIS[mi][0])}}
+function mCheck(k){if(mi>=MIS.length)return;const fb=$('#misFb');
+  if(k===MIS[mi][1]){fb.className='fb ok';fb.textContent='✓ Found it!';mi++;setTimeout(mShow,1100)}
+  else{fb.className='fb no';fb.textContent='Not that one. Read the info, then keep looking.'}}
+$('#misSkip').onclick=()=>{mi++;mShow()};
+showCell('animal');mShow();
+const PE=[['Has a nucleus','E'],['Has ribosomes','B'],['DNA is a loop loose in the cytoplasm','P'],['Has mitochondria','E'],['Has a cell membrane','B'],['Usually 1–5 µm across','P'],['Usually 10–100 µm across','E'],['Has membrane-bound organelles','E'],['Contains DNA','B']];
+const PN={P:'Prokaryote',E:'Eukaryote',B:'Both'};
+$('#pe').innerHTML=PE.map((p,i)=>`<div data-i="${i}"><span>${p[0]}</span><span class="b">${['P','B','E'].map(k=>`<button data-k="${k}">${PN[k]}</button>`).join('')}</span></div>`).join('');
+$$('#pe > div').forEach(d=>d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=PE[+d.dataset.i];
+  if(b.dataset.k===p[1]){d.classList.add('ok');d.querySelector('.b').innerHTML=`<b style="font:700 13px Poppins;color:#155C42">✓ ${PN[p[1]]}</b>`}else{d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}}));
+
+/* ---------- scale ---------- */
+const SZ=[['⚛️','Hydrogen atom',0.1],['🍬','Glucose molecule',1],['🧬','Haemoglobin protein',6],['🔩','Ribosome',25],['🦠','Flu virus',100],['🧫','E. coli bacterium',2000],['🩸','Red blood cell',7500],['👄','Human cheek cell',60000],['🥚','Human egg cell',120000],['🌀','Paramecium',200000],['🫧','Amoeba',500000],['🐜','Ant',4000000]];
+const LMIN=-1,LMAX=7,pos=nm=>(Math.log10(nm)-LMIN)/(LMAX-LMIN)*100;
+const fmtNm=nm=>nm>=1e6?(nm/1e6)+' mm':nm>=1000?(nm/1000).toLocaleString()+' µm':nm+' nm';
+$('#lg').innerHTML=`<div class="zone" style="left:${pos(.1)}%;width:${pos(200)-pos(.1)}%;background:#6B4FA0">Electron microscope only</div><div class="zone" style="left:${pos(200)}%;width:${pos(1e5)-pos(200)}%;background:#2B79C9">Light microscope</div><div class="zone" style="left:${pos(1e5)}%;width:${100-pos(1e5)}%;background:#CE9526">Eye</div><div class="ax"></div>`+['0.1 nm','1 nm','10 nm','100 nm','1 µm','10 µm','100 µm','1 mm','1 cm'].map((t,i)=>`<span class="tk" style="left:${i/8*100}%">${t}</span>`).join('')+'<div class="mk" id="mk"></div>';
+function szShow(){const s=SZ[+$('#szR').value],nm=s[2];$('#szE').textContent=s[0];$('#szT').textContent=s[1];$('#szN').textContent=fmtNm(nm);
+  const per=1e6/nm;$('#szX').textContent=`About ${per>=10?Math.round(per).toLocaleString():per.toFixed(2)} would fit across 1 mm`;
+  $('#mk').style.left=pos(nm)+'%';
+  $('#szSee').innerHTML=[['Your eye',nm>=1e5],['Light microscope',nm>=200],['Electron microscope',nm>=0.5]].map(x=>`<span class="${x[1]?'y':''}">${x[1]?'✓':'✗'} ${x[0]}</span>`).join('')+(nm<0.5?'<span class="y">Only the most powerful electron microscopes</span>':'');}
+$('#szR').oninput=szShow;szShow();
+let mp=null,mOk=0;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function mNew(){const A=rnd([2,5,8,10,20,25,40,50,60,80,100,120]),M=rnd([40,100,200,400,500,1000,1500]),I=A*M/1000,type=Math.floor(Math.random()*3);
+  const Is=+I.toFixed(3);
+  mp={A,M,I:Is,type};$('#mIn').value='';$('#mFb').className='fb';
+  $('#mQ').innerHTML=type===0?`A cell's image is <b>${Is} mm</b> long. The magnification is <b>×${M}</b>. What is its actual length in micrometres?`:type===1?`A cell is really <b>${A} µm</b> long. In a photo it is <b>${Is} mm</b> long. What is the magnification?`:`A cell is really <b>${A} µm</b> long. It is viewed at <b>×${M}</b>. How long is the image in millimetres?`;
+  $('#mU').textContent=type===0?'µm':type===1?'×':'mm';}
+$('#mNew').onclick=mNew;
+$('#mChk').onclick=()=>{const v=parseFloat($('#mIn').value.replace(/[,×x]/g,'')),p=mp,fb=$('#mFb');if(isNaN(v)){fb.className='fb inf';fb.textContent='Type a number first.';return}
+  const ans=p.type===0?p.A:p.type===1?p.M:p.I,ok=Math.abs(v-ans)<=ans*0.01;
+  const work=p.type===0?`A = I ÷ M. Convert first: ${p.I} mm = ${(p.I*1000).toLocaleString()} µm. Then ${(p.I*1000).toLocaleString()} ÷ ${p.M} = <b>${p.A} µm</b>.`:p.type===1?`M = I ÷ A. Convert first: ${p.I} mm = ${(p.I*1000).toLocaleString()} µm. Then ${(p.I*1000).toLocaleString()} ÷ ${p.A} = <b>×${p.M}</b>.`:`I = A × M = ${p.A} × ${p.M} = ${(p.A*p.M).toLocaleString()} µm. Convert: ÷ 1,000 = <b>${p.I} mm</b>.`;
+  if(ok){mOk++;$('#mScore').textContent=mOk+' correct'}
+  fb.className='fb '+(ok?'ok':'no');fb.innerHTML=(ok?'✓ Correct! ':'Not yet. ')+work;};
+mNew();
+
+/* ---------- SA:V ---------- */
+function cube(s){const u=18,cx=180,cy=236-2*s*u,cs=Math.cos(Math.PI/6),P=(x,y,z)=>[cx+(x-y)*cs*u,cy+(x+y)*.5*u+(s-z)*u],f=p=>p.map(q=>q.map(n=>n.toFixed(1)).join(',')).join(' ');
+  let o=`<polygon points="${f([P(0,0,s),P(s,0,s),P(s,s,s),P(0,s,s)])}" fill="#C9EAD7" stroke="#123D28" stroke-width="2"/><polygon points="${f([P(0,s,0),P(s,s,0),P(s,s,s),P(0,s,s)])}" fill="#8FD0AE" stroke="#123D28" stroke-width="2"/><polygon points="${f([P(s,0,0),P(s,s,0),P(s,s,s),P(s,0,s)])}" fill="#4FA974" stroke="#123D28" stroke-width="2"/>`;
+  for(let i=1;i<s;i++){const l=(a,b)=>o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#123D28" stroke-opacity=".35"/>`;l(P(i,0,s),P(i,s,s));l(P(0,i,s),P(s,i,s));l(P(i,s,0),P(i,s,s));l(P(0,s,i),P(s,s,i));l(P(s,i,0),P(s,i,s));l(P(s,0,i),P(s,s,i))}
+  $('#cube').innerHTML=o;}
+let dP=0,dAnim=null;
+function svDraw(){const s=+$('#sR').value,A=6*s*s,V=s**3;$('#sL').textContent=s+(s>1?' units':' unit');$('#sA').textContent=A;$('#sV').textContent=V;$('#sQ').textContent=(A/V).toFixed(1)+' : 1';cube(s);
+  $('#sBars').innerHTML=[1,2,3,4,5,6].map(n=>`<div class="rb${n===s?' cur':''}"><span>side ${n}</span><div class="t"><div class="f" style="width:${6/n/6*100}%"></div></div><span>${(6/n).toFixed(1)}:1</span></div>`).join('');
+  dP=0;difDraw();$('#dFb').style.display='none';}
+function difDraw(){const s=+$('#sR').value,W=180,u=W/s,x0=60,y0=20,d=Math.min(dP,s/2)*u;
+  const inner=Math.max(0,s-2*dP),pct=dP?Math.round((1-(inner/s)**3)*100):0;
+  $('#dif').innerHTML=`<rect x="${x0}" y="${y0}" width="${W}" height="${W}" fill="#C2185B" opacity=".85" rx="4"/><rect x="${x0+d}" y="${y0+d}" width="${Math.max(0,W-2*d)}" height="${Math.max(0,W-2*d)}" fill="#F7F1DC"/><rect x="${x0}" y="${y0}" width="${W}" height="${W}" fill="none" stroke="#123D28" stroke-width="2" rx="4"/><text x="${x0+W/2}" y="${y0+W/2+5}" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="13" fill="#585E6C">${inner>0?'no dye yet':''}</text>`;
+  $('#dPct').textContent=pct+'% of the cube reached';return pct}
+$('#sR').oninput=svDraw;
+$('#dPlay').onclick=()=>{cancelAnimationFrame(dAnim);dP=0;const t0=performance.now();const step=t=>{dP=Math.min(1,(t-t0)/2200);const pct=difDraw();if(dP<1)dAnim=requestAnimationFrame(step);else{const s=+$('#sR').value,fb=$('#dFb');fb.style.display='block';fb.innerHTML=s<=2?`<b>${pct}%</b> of this small cube got dye. Small cells are supplied all the way through.`:`Only <b>${pct}%</b> of this cube got dye in the same time. The middle of a big cell would be starved of oxygen and food.`}};dAnim=requestAnimationFrame(step)};
+svDraw();
+
+/* ---------- exit check ---------- */
+const XQ=[['Which of these is a prokaryote?',['Yeast cell','E. coli bacterium','Human cheek cell','Onion cell'],1,'Bacteria are prokaryotes: no nucleus. Yeast, cheek and onion cells are all eukaryotic.'],
+ ['Which list goes from smallest to largest?',['Cell → organelle → tissue → organ','Organelle → cell → tissue → organ','Tissue → cell → organ → organelle','Organ → tissue → cell → organelle'],1,'Organelles are inside cells; cells make tissues; tissues make organs.'],
+ ['An image of a cell is 20 mm long at ×400. What is its actual length?',['8,000 µm','50 µm','0.5 µm','5 mm'],1,'20 mm = 20,000 µm. 20,000 ÷ 400 = 50 µm.'],
+ ['Which cube has the larger surface area to volume ratio?',['A cube with sides of 1 cm','A cube with sides of 4 cm','They are the same','It depends on the colour'],0,'Side 1: 6 : 1. Side 4: 96 : 64 = 1.5 : 1. Smaller cubes have more surface for their volume.'],
+ ['Which structure do plant, fungal AND bacterial cells have, but animal cells do not?',['Nucleus','Chloroplast','Cell wall','Mitochondrion'],2,'All three have a cell wall, made of different materials (cellulose, chitin, peptidoglycan).']];
+$('#xq').innerHTML=XQ.map((q,i)=>`<div class="card xq" data-i="${i}"><h3>${i+1}. ${q[0]}</h3><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-j="${j}"><span class="k">${'ABCD'[j]}</span>${o}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+function xScore(){const v=Object.values(S.exit);$('#xScore').textContent=`${v.filter(Boolean).length} / ${XQ.length} correct · ${v.length} answered`}
+$$('.xq').forEach(c=>{const i=+c.dataset.i,q=XQ[i];
+  const mark=j=>{c.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===q[2])b.classList.add('right');if(k===j&&j!==q[2])b.classList.add('wrong')});const fb=c.querySelector('.fb');fb.className='fb '+(j===q[2]?'ok':'no');fb.textContent=(j===q[2]?'✓ ':'Not quite. ')+q[3]};
+  c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;S.exit[i]=j===q[2];S.exitPick=S.exitPick||{};S.exitPick[i]=j;save();mark(j);xScore()});
+  if(S.exitPick&&S.exitPick[i]!=null)mark(S.exitPick[i]);});
+xScore();
+$('#cer').value=S.cer||'';$('#cer').oninput=e=>{S.cer=e.target.value;save()};
+
+/* ---------- report ---------- */
+const TERMS=['Term 1 · Cells and organisation','Term 2 · Biomolecules and cell energy','Term 3 · Ecology and ecosystems','Term 4 · DNA and cell division','Term 5 · Inheritance and genetics','Term 6 · Evolution and diversity'];
+const REC=[['B','Teach every core idea from scratch, with models and practice',10],['B + some C','Secure the core, then add the bridging topics',9],['Quick B review → C, sample D','Brief core review; most time on bridging topics',8],['C + D (test out of B)','Short check on core, then bridging and advanced topics',7]];
+$('#sName').value=S.name||'Evaan';$('#tNotes').value=S.notes||'';
+$('#sName').oninput=e=>{S.name=e.target.value;save();report()};
+$('#tNotes').oninput=e=>{S.notes=e.target.value;save();report()};
+function report(){
+  const nm=S.name||'Evaan',done=S.diag.done;
+  $('#rTitle').textContent=`${nm}'s starting level and pathway`;
+  $('#rLede').textContent=done?'Generated from today\'s baseline check. Use your notes and the exit check to adjust it before sending.':'The baseline check isn\'t finished yet. Results below show only what has been answered so far.';
+  $('#rRank').innerHTML=done?rankHTML():'';
+  $('#rBars').innerHTML=barsHTML();
+  let tot=0;
+  $('#rPath').innerHTML=TERMS.map((t,i)=>{const v=S.diag.scores[i]??0,r=REC[v];tot+=r[2];return`<tr><td>${t}</td><td><span class="lvl" style="background:${LC[v]};color:#fff">${LV[v]}</span></td><td>${r[0]}</td><td>${r[1]}</td><td>~${r[2]}</td></tr>`}).join('');
+  const sk=S.diag.scores[6]??0;
+  $('#rTotal').innerHTML=`<b>About ${tot} weekly sessions (roughly ${Math.round(tot/4.3)} months)</b> for all six terms. Science skills and maths: <b>${LV[sk]}</b>. ${sk<2?'Build the maths support (column E: units, ratios, graphs) into every lesson.':'Lean into data-heavy labs and the quantitative extensions in column D.'} We start with Term 1 (cells) because every later topic builds on it.`;
+  const r=rankOf(total()),xs=Object.values(S.exit),date=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const lines=[`${nm}: biology trial lesson and baseline (${date})`,'',
+   done?`Starting level: Level ${r[0]}, ${r[1]} (${total()} out of 21 on the baseline)`:'Starting level: baseline not yet complete',
+   done?r[2]:'','', 'Results by area (out of 3: middle school / bridge / advanced):',
+   ...STR.map((s,i)=>`• ${s.n}: ${S.diag.scores[i]??0}/3 (${LV[S.diag.scores[i]??0]})`),'',
+   `Today's lesson: cells, cell theory, microscopy and why cells are small. Exit check: ${xs.filter(Boolean).length}/${XQ.length}.`,'',
+   'Suggested pathway through your plan (B = core, C = AP-bridging, D = advanced):',
+   ...TERMS.map((t,i)=>`• ${t}: ${REC[S.diag.scores[i]??0][0]}`),
+   `Estimated length: about ${tot} weekly 50-minute sessions, starting with Term 1 (cells).`];
+  if(S.notes)lines.push('','Teacher notes: '+S.notes);
+  lines.push('','Seth');
+  $('#sum').value=lines.filter((l,i,a)=>!(l===''&&a[i-1]==='')).join('\n');
+}
+$('#copyBtn').onclick=()=>{const t=$('#sum').value;navigator.clipboard.writeText(t).then(()=>$('#copyMsg').textContent='Copied ✓').catch(()=>{$('#sum').select();$('#copyMsg').textContent='Press Ctrl/Cmd + C to copy'})};
+let rTap=0;
+$('#resetAll').onclick=()=>{if(++rTap<2){$('#copyMsg').textContent='Tap again to clear every result';setTimeout(()=>rTap=0,3000);return}
+  S={diag:{log:[],scores:[],done:false},exit:{},notes:'',cer:'',name:S.name,goals:[]};save();location.reload()};
+report();
+go(0);
+}
+</script>
+</body>
+</html>
